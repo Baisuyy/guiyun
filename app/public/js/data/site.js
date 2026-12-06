@@ -1514,7 +1514,7 @@ export const novelChapter = (n) => {
       <div class="novel-reader-note">本章完。请支持正版阅读。</div>
       <div class="novel-comments">
         <div class="novel-section-head"><b>本章评论</b><span>共 43 条</span></div>
-        <div class="novel-comment"><b>匿名读者</b><span>2025-11-20 00:06</span><p>赵校长这段也太敢写了。</p></div>
+        <div class="novel-comment"><b>匿名读者</b><span>2025-11-20 00:06</span><p>这章怎么还在。</p></div>
         <div class="novel-comment"><b>路过的鱼</b><span>2025-11-20 00:11</span><p>作者保重。</p></div>
       </div>
     </div>`
@@ -1589,7 +1589,7 @@ export const schoolOld1218 = () =>
         <p>请广大师生尊重逝者及家属，不信谣、不传谣。对散布不实信息、扰乱学校秩序者，学校将保留追究法律责任的权利。</p>
         <p class="old-article-sign">万寿区实验中学　2015年12月19日</p>
         <p class="old-deleted">［该页面已于 2015-12-19 11:02 删除，本页为缓存快照］</p>
-        <p class="old-whisper">她不是病死的。</p>
+        <p class="old-whisper">那天晚上，四楼停过电。</p>
       </div>
     </div>`
   );
@@ -1693,7 +1693,7 @@ export const room407Records = () =>
           <tr><td>4号</td><td>周予安</td><td>高二（5）班</td><td>2025-09-01</td><td class="records-mark">总务处单独调整</td></tr>
         </tbody>
       </table>
-      <div class="records-note">备注：407 四号床自 2015-12-19 起标记为“未分配”。2025-08-30 由总务处单独调整分配，操作员：钱德海。</div>
+      <div class="records-note">备注：407 四号床自 2015-12-19 起标记为“未分配”。2025-08-30 由总务处单独调整分配，操作员：QDH-004。</div>
       <div class="records-warn">您的访问已被记录。</div>
     </div>
   </div>`;
@@ -1708,7 +1708,7 @@ export const oldDiag = () =>
       <div class="diag-row"><span>最近连接</span><b>3号楼4层 407室 微蜂窝</b></div>
       <div class="diag-row"><span>连接时间</span><b>2015-12-18 23:06</b></div>
       <div class="diag-row"><span>信号强度</span><b>— 87 dBm</b></div>
-      <div class="diag-warn">该记录不属于当前设备。<br>请立即停止操作。</div>
+      <div class="diag-warn">[WARN] 设备指纹不匹配<br>[INFO] 上次连接：2015-12-18 23:06<br>[INFO] 连接位置：3号楼4层 407室</div>
       <p class="diag-back">${link(URLS.oldHome, "返回")}</p>
     </div>
   </div>`;

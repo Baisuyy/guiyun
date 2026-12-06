@@ -117,7 +117,7 @@ function enhancePage(pageEl, url) {
     fireArg("creepy-404");
     setTimeout(() => {
       const text = pageEl.querySelector("#creepy-text");
-      if (text) text.textContent = "你已经在四楼了。";
+      if (text) text.textContent = "这里没有四楼。";
       pageEl.classList.add("creepy-on");
     }, 1800);
   }

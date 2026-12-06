@@ -14,7 +14,9 @@ function nowLabel() {
 }
 
 function renderList() {
-  const notes = state.notes;
+  const notes = state.notes.filter(
+    (n) => !n.requiresFlag || state.flags[n.requiresFlag]
+  );
   const rows = notes
     .map(
       (n) => `<button class="note-row" data-note="${n.id}">

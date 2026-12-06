@@ -7,13 +7,13 @@
   "protectionOptions": [
     "SIGNATURE_VERIFY"
   ],
-  "appName": "万寿中学：午夜来信",
+  "appName": "万寿中学",
   "packageName": "com.wanshou.midnight",
   "versionName": "1.0",
   "versionCode": 1,
   "websiteUrl": "",
-  "iconPath": "",
-  "splashImagePath": "",
+  "iconPath": "icon.png",
+  "splashImagePath": "splash.png",
   "webSourcePath": "app",
   "entryFileName": "server.js",
   "minSdk": 26,

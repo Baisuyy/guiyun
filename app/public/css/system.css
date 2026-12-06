@@ -1015,3 +1015,72 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+/* ================= 结局 ================= */
+.ending-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 260;
+  display: grid;
+  place-items: center;
+  padding: 30px 26px;
+  background: rgba(4, 6, 8, 0.965);
+  animation: ending-in 0.5s ease both;
+}
+@keyframes ending-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.ending-overlay.ending-closing {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.ending-card {
+  width: 100%;
+  max-width: 330px;
+  text-align: center;
+  color: #d6dae1;
+}
+.ending-no {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  color: #68717d;
+}
+.ending-title {
+  margin: 12px 0 6px;
+  font-size: 30px;
+  letter-spacing: 0.14em;
+  color: #e9edf4;
+}
+.ending-tag {
+  margin-bottom: 26px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #7a8492;
+}
+.ending-lines p {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.95;
+  color: #aeb6c2;
+}
+.tone-dark .ending-title { color: #b04338; }
+.tone-dark { animation: ending-in 0.5s ease both, old-flicker 6s steps(2) infinite; }
+.ending-btn {
+  margin-top: 30px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 228, 240, 0.28);
+  background: transparent;
+  color: #cfd6e2;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.ending-btn:active { background: rgba(255, 255, 255, 0.08); }
+.ending-foot {
+  margin-top: 26px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #4f5864;
+}

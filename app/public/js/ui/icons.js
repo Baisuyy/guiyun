@@ -9,6 +9,7 @@ const GLYPHS = {
   settings: `<circle cx="12" cy="12" r="3.1"/><path d="M19.1 13.7l1.4 1-1.7 2.9-1.6-.7c-.6.5-1.3.9-2 1.1l-.3 1.7h-3.4l-.3-1.7c-.7-.2-1.4-.6-2-1.1l-1.6.7-1.7-2.9 1.4-1a7.8 7.8 0 0 1 0-2.4l-1.4-1 1.7-2.9 1.6.7c.6-.5 1.3-.9 2-1.1l.3-1.7h3.4l.3 1.7c.7.2 1.4.6 2 1.1l1.6-.7 1.7 2.9-1.4 1c.1.4.1.8.1 1.2s0 .8-.1 1.2z"/>`,
   weather: `<circle cx="8.8" cy="8.4" r="3.1"/><path d="M8.8 3.5v1.1M8.8 12.2v1.1M3.9 8.4h1.1M12.6 8.4h1.1M5.3 4.9l.8.8M11.5 11.1l.8.8M5.3 11.9l.8-.8M11.5 5.7l.8-.8"/><path d="M9.8 18.4h7.5a3 3 0 0 0 .2-6 4.1 4.1 0 0 0-7.8-.7 3.4 3.4 0 0 0 .1 6.7z"/>`,
   forum: `<path d="M12 3.6l4.3 5.1h-2.6l3.6 4.2h-3l2.7 3.4H7l2.7-3.4h-3l3.6-4.2H7.7z"/><path d="M12 16.3v4.1"/>`,
+  camera: `<path d="M4 8.5h4l1.5-2h5L16 8.5h4v10H4z"/><circle cx="12" cy="13" r="3.2"/>`,
   system: `<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v3M12 18.2v3M4.5 7.5l2.6 1.5M16.9 15l2.6 1.5M19.5 7.5l-2.6 1.5M7.1 15l-2.6 1.5"/>`
 };
 
@@ -85,6 +86,12 @@ export const APP_META = {
     colors: ["#ef7c95", "#b23f7d"],
     glyph: "photos"
   },
+  camera: {
+    id: "camera",
+    name: "相机",
+    colors: ["#64707f", "#303a46"],
+    glyph: "camera"
+  },
   notes: {
     id: "notes",
     name: "备忘录",
@@ -124,11 +131,11 @@ export const APP_META = {
   }
 };
 
-export const HOME_GRID = ["photos", "notes", "recorder", "weather", "forum", "settings"];
+export const HOME_GRID = ["photos", "camera", "notes", "recorder", "weather", "forum", "settings"];
 export const DOCK = ["phone", "messages", "browser", "mail"];
 
 export function icon(name, cls = "") {
-  const inner = SYSTEM[name];
+  const inner = SYSTEM[name] || GLYPHS[name];
   if (!inner) return "";
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 }

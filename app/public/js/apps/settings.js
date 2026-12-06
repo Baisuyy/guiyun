@@ -1,4 +1,6 @@
-import { state, commit, resetAll } from "../core/store.js";
+import { state, commit, resetAll, SLOT_COUNT, slotInfo, saveSlot, loadSlot, deleteSlot } from "../core/store.js";
+import { ENDINGS } from "../data/endings.js";
+import { showEnding } from "../ui/ending.js";
 import { back as routerBack } from "../core/router.js";
 import { icon } from "../ui/icons.js";
 import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
@@ -213,6 +215,17 @@ function mainView() {
       })}
     </div>
 
+    <div class="settings-group-title">数据与存档</div>
+    <div class="settings-group">
+      ${row({
+        act: "saves",
+        iconName: "storage",
+        color: "blue",
+        name: "存档与读档",
+        value: "3 个槽位"
+      })}
+    </div>
+
     <div class="settings-group-title">系统</div>
     <div class="settings-group">
       ${row({
@@ -257,6 +270,13 @@ function mainView() {
         name: "关于手机",
         value: realInfo.model
       })}
+      ${row({
+        act: "dev",
+        iconName: "system",
+        color: "gray",
+        name: "开发者选项",
+        value: "调试"
+      })}
     </div>
 
     <div class="settings-group">
@@ -265,7 +285,7 @@ function mainView() {
         iconName: "refresh",
         color: "red",
         name: "恢复出厂设置",
-        sub: "清除本机所有数据"
+        sub: "清除所有进度、存档与设置"
       })}
     </div>
 
@@ -524,6 +544,70 @@ function requestLocation() {
   );
 }
 
+function savesView() {
+  const slots = Array.from({ length: SLOT_COUNT }, (_, i) => slotInfo(i));
+  return `${header("存档与读档", true)}
+  <div class="app-body">
+    <div class="settings-group" style="margin-top:14px;">
+      <div class="save-auto">
+        <b>自动存档</b>
+        <span>${formatDateFull(state.t)} ${formatClock(state.t)} · 每次操作后自动保存</span>
+      </div>
+      ${slots
+        .map(
+          (s) => `<div class="save-slot">
+            <div class="save-slot-main">
+              <div class="save-slot-title">存档 ${s.index + 1}</div>
+              <div class="save-slot-sub">${s.exists ? escapeHTML(s.label) : "空"}</div>
+            </div>
+            <div class="save-slot-actions">
+              <button data-act="saveSlot${s.index}">存入</button>
+              <button data-act="loadSlot${s.index}"${s.exists ? "" : " disabled"}>读取</button>
+              <button data-act="delSlot${s.index}"${s.exists ? "" : " disabled"}>删除</button>
+            </div>
+          </div>`
+        )
+        .join("")}
+    </div>
+    <div class="settings-note">读取存档会立即回到该时间点。清除本机会同时删除所有存档。</div>
+  </div>`;
+}
+
+function devView() {
+  return `${header("开发者选项", true)}
+  <div class="app-body">
+    <div class="settings-group-title">剧情调试</div>
+    <div class="settings-group">
+      ${row({ act: "devChapter1", iconName: "clock", color: "blue", name: "跳到第一夜", value: "21:58" })}
+      ${row({ act: "devChapter2", iconName: "clock", color: "purple", name: "跳到第二幕", value: "00:00" })}
+      ${row({ act: "devUnlock", iconName: "shield", color: "green", name: "解锁全部线索", value: "调试" })}
+      ${row({ act: "saves", iconName: "storage", color: "blue", name: "存档与读档", value: "3 个槽位" })}
+      ${row({ act: "devReset", iconName: "refresh", color: "red", name: "清除本机数据", sub: "进度、存档与设置" })}
+    </div>
+    <div class="settings-group-title">结局预览</div>
+    <div class="settings-group">
+      ${Object.values(ENDINGS)
+        .map(
+          (e) => `<button class="setting-row" data-act="devEnding:${e.id}">
+            <span class="setting-main">
+              <span class="setting-name">${e.no} · ${e.title}</span>
+              <span class="setting-sub">${e.tag}</span>
+            </span>
+            <span class="setting-value">${state.endings?.[e.id] ? "已解锁" : "预览"}</span>
+          </button>`
+        )
+        .join("")}
+    </div>
+    <div class="disclaimer">
+      <b>免责声明</b>
+      <p>本作为虚构的互动叙事作品。万寿区实验中学、万寿建工及所有人物、事件均为虚构，与任何真实学校、单位或个人无关。</p>
+      <p>作品包含闪烁画面、突发音效与惊悚内容，建议在光线充足的环境下体验；有光敏性癫痫或心脏不适者请勿游玩。</p>
+      <p>“读取真实设备信息”仅在本地展示，不会上传服务器；相机与定位权限由系统管理，拒绝授权不影响主要流程。</p>
+      <p>请勿模仿作品中任何行为。素材仅用于非商业演示。</p>
+    </div>
+  </div>`;
+}
+
 function render() {
   if (!hostEl) return;
   let body = "";
@@ -532,6 +616,8 @@ function render() {
   else if (view === "about") body = aboutView();
   else if (view === "network") body = networkView();
   else if (view === "permissions") body = permissionsView();
+  else if (view === "saves") body = savesView();
+  else if (view === "dev") body = devView();
   else body = mainView();
 
   hostEl.innerHTML = `<div class="app settings-app">${body}</div>`;
@@ -581,11 +667,120 @@ function onAct(act) {
     loadRealInfo();
     return;
   }
+  if (act === "saves") {
+    view = "saves";
+    render();
+    return;
+  }
+  if (act === "dev") {
+    view = "dev";
+    render();
+    return;
+  }
+
+  const slotAct = act.match(/^(save|load|del)Slot(\d)$/);
+  if (slotAct) {
+    const index = Number(slotAct[2]);
+    if (slotAct[1] === "save") {
+      saveSlot(index);
+      toast(`已存入存档 ${index + 1}`);
+      render();
+    } else if (slotAct[1] === "load") {
+      if (!loadSlot(index)) toast("存档不可用");
+    } else {
+      deleteSlot(index);
+      toast(`已删除存档 ${index + 1}`);
+      render();
+    }
+    return;
+  }
+
+  if (act.startsWith("devEnding:")) {
+    showEnding(act.slice("devEnding:".length));
+    return;
+  }
+  if (act === "devChapter1") {
+    commit((s) => {
+      s.t = 21 * 60 + 58;
+      s.flags = {};
+      s.fired = {};
+      s.demo = {
+        callDeclined: false,
+        callAnswered: false,
+        callEndedAt: null,
+        finished: false
+      };
+      s.msg = {
+        started: false,
+        done: false,
+        step: 0,
+        choice: null,
+        running: false,
+        startedAt: null,
+        endedAt: null
+      };
+      s.call = null;
+      s.signal = 4;
+      s.settings.wifi = true;
+    });
+    view = "main";
+    render();
+    toast("已回到第一夜 21:58");
+    return;
+  }
+  if (act === "devChapter2") {
+    commit((s) => {
+      s.t = 1440;
+      s.demo.finished = true;
+      s.demo.callEndedAt = 1438;
+      s.flags.chapter2 = true;
+      s.fired.chapter2 = true;
+      s.flags.hiddenSite = true;
+      s.flags.anonMailAt = 1440;
+      s.flags.anonMailFired = true;
+    });
+    view = "main";
+    render();
+    toast("已跳到第二幕");
+    return;
+  }
+  if (act === "devUnlock") {
+    commit((s) => {
+      s.t = 1440;
+      ["readEmail", "chapter2", "hiddenSite", "oldBlog", "companySite", "room407Record", "anonMailFired"].forEach(
+        (key) => {
+          s.flags[key] = true;
+        }
+      );
+      s.fired.mail = true;
+      s.fired.midnight = true;
+      s.fired.chapter2 = true;
+      s.demo.finished = true;
+      s.photosUnlocked.dorm = true;
+      s.flags.anonMailAt = 1440;
+    });
+    view = "main";
+    render();
+    toast("线索已解锁");
+    return;
+  }
+  if (act === "devReset") {
+    confirmDialog({
+      title: "清除本机",
+      message: "将删除所有进度、存档与设置，且无法恢复。",
+      confirmText: "清除",
+      danger: true
+    }).then((ok) => {
+      if (ok) resetAll();
+    });
+    return;
+  }
+
   if (act === "reset") {
     confirmDialog({
       title: "恢复出厂设置",
       message:
-        "此操作将清除本机上的所有数据，包括邮件、短信、照片、录音和备忘录。此操作无法撤销。",
+        "此操作将清除本机上的所有数据，包括邮件、短信、照片、录音、备忘录和全部存档。此操作无法撤销。",
       confirmText: "恢复出厂设置",
       danger: true
     }).then((ok) => {

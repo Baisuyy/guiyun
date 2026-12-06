@@ -4,6 +4,8 @@ import { jumpTo } from "../core/clock.js";
 import { icon } from "../ui/icons.js";
 import { formatClock, formatDateFull, linkify, escapeHTML } from "../core/util.js";
 import { toast } from "../ui/toast.js";
+import { PHOTOS } from "../data/story.js";
+import { showEnding } from "../ui/ending.js";
 
 let view = { type: "list", mailId: null };
 let unsub = null;
@@ -74,8 +76,11 @@ function shade(hex) {
 
 function attachmentHTML(att) {
   if (att.type === "photo") {
+    const photo = PHOTOS.find((p) => p.id === att.photoId);
     return `<button class="attachment" data-attach-photo="${att.photoId}">
-      <span class="attachment-thumb photo">${icon("image")}</span>
+      <span class="attachment-thumb photo">${
+        photo ? `<img src="${photo.src}" alt="">` : icon("image")
+      }</span>
       <span class="attachment-main">
         <span class="attachment-name">${escapeHTML(att.name)}</span>
         <span class="attachment-meta">${escapeHTML(att.meta)} · 点击在相册中查看</span>
@@ -91,6 +96,24 @@ function attachmentHTML(att) {
     </span>
     <span class="attachment-arrow">›</span>
   </button>`;
+}
+
+function choicesHTML(mail) {
+  if (!mail.choices?.length) return "";
+  const chosen = state.flags[`mail_choice_${mail.id}`];
+  if (chosen) {
+    const item = mail.choices.find((c) => c.id === chosen);
+    return `<div class="mail-choice-done">你的选择：${escapeHTML(item?.label || chosen)}</div>`;
+  }
+  return `<div class="mail-choices">
+    <div class="mail-choice-label">你要怎么做？</div>
+    ${mail.choices
+      .map(
+        (c) =>
+          `<button class="mail-choice-btn" data-mail-choice="${c.id}">${escapeHTML(c.label)}</button>`
+      )
+      .join("")}
+  </div>`;
 }
 
 function renderDetail(mailId) {
@@ -125,6 +148,7 @@ function renderDetail(mailId) {
       </div>
       <div class="mail-body">${linkify(mail.body)}</div>
       ${attachments}
+      ${choicesHTML(mail)}
       <div class="mail-footer-actions">
         <button class="mail-action-btn" data-act="reply">回复</button>
         <button class="mail-action-btn" data-act="forward">转发</button>
@@ -148,6 +172,16 @@ function renderCompose(to = "", subject = "") {
       <div class="compose-send"><button data-act="send">发送</button></div>
     </div>
   </div>`;
+}
+
+function onChoice(id) {
+  if (!view.mailId) return;
+  commit((s) => {
+    s.flags[`mail_choice_${view.mailId}`] = id;
+    s.flags[`choice_${id}`] = true;
+  });
+  render();
+  setTimeout(() => showEnding(id), 320);
 }
 
 function render() {
@@ -255,6 +289,11 @@ export const mailApp = {
       const actEl = e.target.closest("[data-act]");
       if (actEl) {
         onAct(actEl.dataset.act);
+        return;
+      }
+      const choice = e.target.closest("[data-mail-choice]");
+      if (choice) {
+        onChoice(choice.dataset.mailChoice);
         return;
       }
       const row = e.target.closest("[data-mail]");

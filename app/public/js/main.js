@@ -38,6 +38,7 @@ import { messagesApp } from "./apps/messages.js";
 import { phoneApp } from "./apps/phone.js";
 import { browserApp } from "./apps/browser.js";
 import { photosApp } from "./apps/photos.js";
+import { cameraApp } from "./apps/camera.js";
 import { notesApp } from "./apps/notes.js";
 import { recorderApp } from "./apps/recorder.js";
 import { settingsApp } from "./apps/settings.js";
@@ -435,6 +436,7 @@ function handleArgEvent(event) {
       commit((s) => {
         s.flags.oldBlog = true;
       });
+      toast("已记录到备忘录 · 最后一条博客");
       ghostMessage("你把我的博客看完了。", 1600);
     }
     return;
@@ -461,6 +463,7 @@ function handleArgEvent(event) {
         target: { app: "browser", url: URLS.oldRoom407 },
         vibratePattern: [30, 60, 30]
       });
+      toast("已记录到备忘录 · 四号床");
     }
     return;
   }
@@ -612,6 +615,7 @@ function boot() {
     phoneApp,
     browserApp,
     photosApp,
+    cameraApp,
     notesApp,
     recorderApp,
     settingsApp,

@@ -6,8 +6,11 @@ import {
   NOTES,
   INITIAL_CALL_LOGS
 } from "../data/story.js";
+import { formatDateCN, formatClock } from "./util.js";
 
 const SAVE_KEY = "wszx_phone_save_v1";
+const SLOT_PREFIX = "wszx_phone_slot_v1_";
+export const SLOT_COUNT = 3;
 const SAVE_VERSION = 1;
 
 function freshState() {
@@ -55,6 +58,8 @@ function freshState() {
       startedAt: null,
       endedAt: null
     },
+    endings: {},
+    cameraShot: null,
     call: null,
     battery: META.batteryStart,
     signal: 4,
@@ -213,9 +218,74 @@ export function addNotification(notif) {
   });
 }
 
+function slotKey(i) {
+  return `${SLOT_PREFIX}${i}`;
+}
+
+function slotLabel(s) {
+  const chapter = s.flags.chapter2
+    ? "第二幕"
+    : s.flags.hiddenSite
+      ? "调查中"
+      : s.flags.readEmail
+        ? "第一夜"
+        : "开场";
+  return `${formatDateCN(s.t)} ${formatClock(s.t)} · ${chapter}`;
+}
+
+export function slotInfo(i) {
+  try {
+    const raw = localStorage.getItem(slotKey(i));
+    if (!raw) return { index: i, exists: false };
+    const data = JSON.parse(raw);
+    return {
+      index: i,
+      exists: true,
+      label: data.label || "",
+      savedAt: data.savedAt || 0,
+      t: data.state?.t ?? 0
+    };
+  } catch {
+    return { index: i, exists: false };
+  }
+}
+
+export function saveSlot(i) {
+  const payload = { savedAt: Date.now(), label: slotLabel(state), state };
+  try {
+    localStorage.setItem(slotKey(i), JSON.stringify(payload));
+  } catch {
+    return null;
+  }
+  return payload;
+}
+
+export function loadSlot(i) {
+  try {
+    const raw = localStorage.getItem(slotKey(i));
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data?.state || data.state.v !== SAVE_VERSION) return false;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data.state));
+    location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteSlot(i) {
+  try {
+    localStorage.removeItem(slotKey(i));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function resetAll() {
   try {
     localStorage.removeItem(SAVE_KEY);
+    for (let i = 0; i < SLOT_COUNT; i += 1) localStorage.removeItem(slotKey(i));
   } catch {
     /* ignore */
   }

@@ -19,8 +19,24 @@ function isUnlocked(photo) {
   return true;
 }
 
+function allPhotos() {
+  const list = PHOTOS.slice();
+  if (state.cameraShot?.src) {
+    list.push({
+      id: "shot",
+      src: state.cameraShot.src,
+      title: state.cameraShot.name || "IMG_20251122",
+      date: state.cameraShot.date || "",
+      location: "相机",
+      album: "相机",
+      note: "你刚才拍的。身后好像有个人。"
+    });
+  }
+  return list;
+}
+
 function unlockedPhotos() {
-  return PHOTOS.filter(isUnlocked).sort(
+  return allPhotos().filter(isUnlocked).sort(
     (a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)
   );
 }
@@ -77,7 +93,7 @@ function closeViewer() {
 }
 
 function openViewer(photoId) {
-  const photo = PHOTOS.find((p) => p.id === photoId);
+  const photo = allPhotos().find((p) => p.id === photoId);
   if (!photo || !isUnlocked(photo)) return;
 
   closeViewer();
@@ -133,6 +149,9 @@ export const photosApp = {
   mount(host, params = {}) {
     hostEl = host;
     render();
+    if (params.photoId) {
+      setTimeout(() => openViewer(params.photoId), 80);
+    }
 
     const onClick = (e) => {
       const act = e.target.closest("[data-act]");
