@@ -15,6 +15,7 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -43,7 +44,6 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        applyImmersiveMode();
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
@@ -52,6 +52,8 @@ public class MainActivity extends Activity {
                 new ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
+
+        applyImmersiveMode();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -76,6 +78,20 @@ public class MainActivity extends Activity {
                     public WebResourceResponse shouldInterceptRequest(
                             WebView view, WebResourceRequest request) {
                         return assetLoader.shouldInterceptRequest(request.getUrl());
+                    }
+
+                    @Override
+                    public boolean onRenderProcessGone(
+                            WebView view, RenderProcessGoneDetail detail) {
+                        // WebView 渲染进程崩溃时不要让整个应用跟着退出。
+                        if (webView != null) {
+                            ViewGroup parent = (ViewGroup) webView.getParent();
+                            if (parent != null) parent.removeView(webView);
+                            webView.destroy();
+                            webView = null;
+                        }
+                        recreate();
+                        return true;
                     }
 
                     @Override
