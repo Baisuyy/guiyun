@@ -109,6 +109,26 @@ function attachmentHTML(att) {
   </button>`;
 }
 
+function inlinePhotosHTML(mail) {
+  const photos = (mail.attachments || []).filter((att) => att.type === "photo");
+  if (!photos.length) return "";
+  return photos
+    .map((att) => {
+      const photo = PHOTOS.find((p) => p.id === att.photoId);
+      return `<button class="mail-inline-photo" data-attach-photo="${att.photoId}">
+        ${
+          photo
+            ? `<img src="${photo.src}" alt="${escapeHTML(att.name)}">`
+            : `<span class="mail-inline-missing">${icon("image")} 图片无法预览</span>`
+        }
+        <span class="mail-inline-caption">${escapeHTML(att.name)} · ${escapeHTML(
+          att.meta
+        )} · 点击查看原图</span>
+      </button>`;
+    })
+    .join("");
+}
+
 function choicesHTML(mail) {
   if (!mail.choices?.length) return "";
   const chosen = state.flags[`mail_choice_${mail.id}`];
@@ -158,6 +178,7 @@ function renderDetail(mailId) {
         <div class="mail-date">${date}<br>收件人：我</div>
       </div>
       <div class="mail-body">${linkify(mail.body)}</div>
+      ${inlinePhotosHTML(mail)}
       ${attachments}
       ${choicesHTML(mail)}
       <div class="mail-footer-actions">

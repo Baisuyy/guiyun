@@ -234,6 +234,43 @@
   color: #7a8088;
 }
 
+.mail-inline-photo {
+  display: block;
+  width: 100%;
+  margin: 14px 0 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e9ebef;
+  text-align: left;
+}
+
+.mail-inline-photo img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+}
+
+.mail-inline-caption {
+  display: block;
+  padding: 8px 11px;
+  font-size: 11.5px;
+  color: #6b7280;
+  background: #f4f5f7;
+}
+
+.mail-inline-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  color: #8b9099;
+  font-size: 12px;
+}
+
 .mail-attachments {
   padding-top: 12px;
   display: flex;
