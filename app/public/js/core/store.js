@@ -99,6 +99,7 @@ export const state = loadState();
 
 const listeners = new Set();
 let saveTimer = null;
+let isResetting = false;
 
 export function subscribe(fn) {
   listeners.add(fn);
@@ -127,6 +128,7 @@ export function persist(immediate = false) {
 function saveRaw() {
   clearTimeout(saveTimer);
   saveTimer = null;
+  if (isResetting) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch {
@@ -283,6 +285,9 @@ export function deleteSlot(i) {
 }
 
 export function resetAll() {
+  isResetting = true;
+  clearTimeout(saveTimer);
+  saveTimer = null;
   try {
     localStorage.removeItem(SAVE_KEY);
     for (let i = 0; i < SLOT_COUNT; i += 1) localStorage.removeItem(slotKey(i));
