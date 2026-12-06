@@ -3,6 +3,7 @@ import { closeApp, openApp } from "../core/router.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
 import { formatClock, formatDateFull } from "../core/util.js";
+import { ensurePermission } from "../core/permissions.js";
 
 let hostEl = null;
 let stream = null;
@@ -159,6 +160,11 @@ async function startStream() {
   if (!video) return;
   if (!navigator.mediaDevices?.getUserMedia) {
     setHint("相机不可用 · 可调用系统相机");
+    return;
+  }
+  const allowed = await ensurePermission("camera");
+  if (!allowed) {
+    setHint("未获得相机权限 · 可在设置中开启");
     return;
   }
   try {

@@ -3,6 +3,7 @@ import { RECORDINGS } from "../data/story.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
 import { startStatic, stopStatic, playKnock } from "../core/audio.js";
+import { ensurePermission } from "../core/permissions.js";
 
 let hostEl = null;
 let currentId = null;
@@ -232,7 +233,9 @@ function onAct(act) {
     return;
   }
   if (act === "record") {
-    toast("存储空间不足，无法开始录音");
+    ensurePermission("mic").then((ok) => {
+      toast(ok ? "存储空间不足，无法开始录音" : "未获得麦克风权限");
+    });
   }
 }
 

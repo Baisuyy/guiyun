@@ -15,7 +15,8 @@ function isUnlocked(photo) {
   if (photo.lockedUntil === "mail") return !!state.flags.readEmail;
   if (photo.lockedUntil === "msg") return !!state.photosUnlocked.dorm;
   if (photo.lockedUntil === "chapter2") return !!state.flags.chapter2;
-  if (photo.lockedUntil === "hiddenSite") return !!state.flags.hiddenSite;
+  if (photo.lockedUntil === "hiddenSite")
+    return !!state.flags.hiddenSite || !!state.flags.zipUnlocked || !!state.photosUnlocked.acceptance;
   return true;
 }
 

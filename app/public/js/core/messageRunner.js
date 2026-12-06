@@ -3,11 +3,18 @@ import { MIDNIGHT_SCRIPT, CONTACTS, INCOMING_CALL } from "../data/story.js";
 import { notify } from "./notify.js";
 import { currentAppId } from "./router.js";
 import { startIncomingCall, isCallActive } from "../ui/call.js";
+import { showEnding } from "../ui/ending.js";
 import { toast } from "../ui/toast.js";
 
 let running = false;
 let timer = null;
 let callTimer = null;
+let idleTimers = [];
+let absenceTimers = [];
+
+const IDLE_FIRST_MS = 75000;
+const IDLE_SECOND_MS = 45000;
+const IDLE_END_MS = 45000;
 
 export function setActiveThread(threadId) {
   window.__wszxActiveThread = threadId || "";
@@ -33,7 +40,7 @@ function advance() {
   });
 }
 
-function notifyIncoming(step, text) {
+function pushThem(text, { sound = false, id = "msg-chen" } = {}) {
   const threadId = MIDNIGHT_SCRIPT.threadId;
   const active = chatIsActive(threadId);
   pushMessage(
@@ -44,14 +51,84 @@ function notifyIncoming(step, text) {
 
   if (!active) {
     notify({
-      id: "msg-chen",
+      id,
       app: "messages",
+      appName: "信息",
       title: "陈默",
       text,
-      target: { app: "messages", threadId: "chen" },
-      silent: !step.notify
+      target: { app: "messages", threadId },
+      silent: !sound
     });
   }
+  return active;
+}
+
+function notifyIncoming(step, text) {
+  pushThem(text, { sound: !!step.notify });
+}
+
+function clearIdleTimers() {
+  idleTimers.forEach((t) => clearTimeout(t));
+  idleTimers = [];
+}
+
+function clearAbsenceTimers() {
+  absenceTimers.forEach((t) => clearTimeout(t));
+  absenceTimers = [];
+}
+
+function triggerAbsent() {
+  clearIdleTimers();
+  clearAbsenceTimers();
+  if (state.endings?.absent) return;
+  commit((s) => {
+    s.flags.absence = true;
+    s.flags.absenceAt = s.t;
+  });
+  showEnding("absent");
+}
+
+function scheduleIdleBranch() {
+  clearIdleTimers();
+  const first = setTimeout(() => {
+    if (state.msg.done || state.msg.choice == null) return;
+    pushThem("你还在吗");
+    const second = setTimeout(() => {
+      if (state.msg.done || state.msg.choice == null) return;
+      pushThem("我听见你那边有声音");
+      const third = setTimeout(() => {
+        if (state.msg.done || state.msg.choice == null) return;
+        triggerAbsent();
+      }, IDLE_END_MS);
+      idleTimers.push(third);
+    }, IDLE_SECOND_MS);
+    idleTimers.push(second);
+  }, IDLE_FIRST_MS);
+  idleTimers.push(first);
+}
+
+function scheduleAbsenceBranch() {
+  clearAbsenceTimers();
+  const nudge = setTimeout(() => {
+    if (state.endings?.absent) return;
+    if (state.flags.mail_choice_oldstudent2 || state.flags.exploreStarted) return;
+    if (chatIsActive("chen")) {
+      scheduleAbsenceBranch();
+      return;
+    }
+    pushThem("走廊里有脚步声。");
+    const end = setTimeout(() => {
+      if (state.endings?.absent) return;
+      if (state.flags.mail_choice_oldstudent2 || state.flags.exploreStarted) return;
+      if (chatIsActive("chen")) {
+        scheduleAbsenceBranch();
+        return;
+      }
+      triggerAbsent();
+    }, 34000);
+    absenceTimers.push(end);
+  }, 34000);
+  absenceTimers.push(nudge);
 }
 
 function runNext() {
@@ -68,7 +145,9 @@ function runNext() {
     running = false;
     commit((s) => {
       s.msg.choice = s.msg.step;
+      s.msg.choiceAt = s.t;
     });
+    scheduleIdleBranch();
     return;
   }
 
@@ -111,8 +190,9 @@ function runNext() {
             notify({
               id: "msg-chen",
               app: "messages",
+              appName: "信息",
               title: "陈默",
-              text: "[图片]",
+              text: "[图片] 宿舍里，被子里有个人形",
               target: { app: "messages", threadId: "chen" },
               silent: true
             });
@@ -181,6 +261,8 @@ export function chooseOption(index) {
   const option = step.options[index];
   if (!option) return;
 
+  clearIdleTimers();
+
   pushMessage("chen", {
     id: `m-${Date.now()}-me`,
     from: "me",
@@ -191,7 +273,9 @@ export function chooseOption(index) {
 
   commit((s) => {
     s.msg.choice = null;
+    s.msg.choiceAt = null;
     s.msg.step = stepIndex + 1;
+    if (option.flag) s.flags[option.flag] = true;
   });
 
   running = true;
@@ -221,9 +305,11 @@ function finishStory() {
     s.msg.done = true;
     s.msg.running = false;
     s.msg.choice = null;
+    s.msg.choiceAt = null;
     s.msg.endedAt = s.t;
   });
   running = false;
+  clearIdleTimers();
   if (timer) {
     clearTimeout(timer);
     timer = null;
@@ -260,35 +346,19 @@ function offerIncomingCall() {
         s.demo.callDeclined = true;
         s.demo.finished = true;
         s.demo.callEndedAt = s.t;
+        s.flags.callDeclined = true;
       });
-      const active = chatIsActive("chen");
-      pushMessage(
-        "chen",
-        {
-          id: `m-${Date.now()}-miss`,
-          from: "them",
-          text: "你为什么不接电话。",
-          at: state.t
-        },
-        { unread: !active }
-      );
-      if (!active) {
-        notify({
-          id: "msg-chen",
-          app: "messages",
-          title: "陈默",
-          text: "你为什么不接电话。",
-          target: { app: "messages", threadId: "chen" },
-          silent: false
-        });
-      }
+      pushThem("你为什么不接电话。");
+      scheduleAbsenceBranch();
     },
     onEnd: (info) => {
       if (info.answered) {
+        clearAbsenceTimers();
         commit((s) => {
           s.demo.callAnswered = true;
           s.demo.finished = true;
           s.demo.callEndedAt = s.t;
+          s.flags.callAnswered = true;
         });
       }
     }
@@ -300,7 +370,8 @@ export function resumeStoryOnBoot() {
     if (!state.msg.started) {
       startMidnightStory();
     } else if (!state.msg.done) {
-      runNext();
+      if (state.msg.choice != null) scheduleIdleBranch();
+      else runNext();
     } else if (!state.demo.finished) {
       scheduleIncomingCall(2500);
     }
@@ -320,5 +391,7 @@ export function clearStoryTimers() {
     clearTimeout(callTimer);
     callTimer = null;
   }
+  clearIdleTimers();
+  clearAbsenceTimers();
   running = false;
 }

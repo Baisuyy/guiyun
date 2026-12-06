@@ -1084,3 +1084,130 @@
   letter-spacing: 0.08em;
   color: #4f5864;
 }
+
+/* ================= 通知关闭 / 上滑 ================= */
+.notif-close {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+.notif-close svg { width: 11px; height: 11px; }
+.heads-up .notif-close { color: #7c828d; background: #eceef2; }
+.lock-notification, .shade-notification { position: relative; }
+.lock-notification .notif-close, .shade-notification .notif-close { margin-top: -2px; }
+
+/* ================= 运行时权限 ================= */
+.perm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 32px 30px;
+  background: rgba(6, 8, 11, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.2s ease;
+}
+.perm-overlay.is-closing { opacity: 0; transition: opacity 0.2s ease; }
+.perm-sheet {
+  width: 100%;
+  max-width: 300px;
+  padding: 24px 22px 16px;
+  border-radius: 22px;
+  background: #f7f8fa;
+  color: #1c1f24;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  animation: perm-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes perm-in {
+  from { transform: translateY(14px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.perm-appicon { display: flex; justify-content: center; margin-bottom: 14px; }
+.perm-appicon .app-icon { width: 56px; height: 56px; }
+.perm-sheet h2 { font-size: 15px; font-weight: 650; line-height: 1.5; }
+.perm-sheet p { margin: 8px 0 0; font-size: 11.5px; line-height: 1.75; color: #737a85; }
+.perm-actions { display: flex; gap: 10px; margin-top: 20px; }
+.perm-btn { flex: 1; height: 40px; border-radius: 11px; font-size: 13px; font-weight: 600; }
+.perm-btn.deny { background: #e9ebef; color: #5f6570; }
+.perm-btn.allow { background: #2f6fed; color: #fff; }
+.perm-btn:active { filter: brightness(0.94); }
+.perm-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 14px;
+  font-size: 9.5px;
+  color: #9aa0a9;
+}
+.perm-note svg { width: 12px; height: 12px; }
+
+/* ================= 四层探索 ================= */
+.explore-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 280;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(4, 6, 9, 0.93);
+  color: #dfe4ea;
+  animation: fade-in 0.3s ease;
+}
+.explore-overlay.is-closing { opacity: 0; transition: opacity 0.24s ease; }
+.explore-sheet {
+  width: 100%;
+  max-height: 92%;
+  overflow-y: auto;
+  padding: calc(18px + var(--safe-top)) 22px calc(24px + var(--safe-bottom));
+  border-radius: 26px 26px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(18, 22, 29, 0.98), rgba(9, 11, 15, 0.99));
+}
+.explore-top { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.explore-time { font-size: 10px; letter-spacing: 0.16em; color: #7e8795; }
+.explore-title { flex: 1; font-size: 13px; letter-spacing: 0.14em; color: #c9d1dc; }
+.explore-close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: #9aa3b0;
+}
+.explore-close svg { width: 13px; height: 13px; }
+.explore-body p { margin: 0 0 12px; font-size: 13px; line-height: 1.95; color: #b8c0cb; }
+.explore-choices { display: flex; flex-direction: column; gap: 9px; margin-top: 22px; }
+.explore-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  color: #d4dae3;
+  font-size: 12.5px;
+  text-align: left;
+}
+.explore-choice:active { background: rgba(255, 255, 255, 0.08); }
+.explore-choice-index {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: #8f99a7;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.explore-foot { margin-top: 20px; font-size: 9.5px; letter-spacing: 0.12em; color: #4f5965; text-align: right; }

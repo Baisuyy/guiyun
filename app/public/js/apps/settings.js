@@ -1,7 +1,10 @@
 import { state, commit, resetAll, SLOT_COUNT, slotInfo, saveSlot, loadSlot, deleteSlot } from "../core/store.js";
 import { ENDINGS } from "../data/endings.js";
 import { showEnding } from "../ui/ending.js";
-import { back as routerBack } from "../core/router.js";
+import { back as routerBack, openApp } from "../core/router.js";
+import { askPermission, permissionLabel, permissionMeta, resetPermissions } from "../core/permissions.js";
+import { startExplore } from "../ui/explore.js";
+import { startMidnightStory } from "../core/messageRunner.js";
 import { icon } from "../ui/icons.js";
 import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
 import { confirmDialog } from "../ui/dialog.js";
@@ -213,6 +216,13 @@ function mainView() {
         name: "存储",
         value: "已用 71.4 GB / 128 GB"
       })}
+      ${row({
+        act: "files",
+        iconName: "folder",
+        color: "orange",
+        name: "文件管理",
+        value: state.flags.zipUnlocked ? "407_资料 · 已解压" : "内部存储"
+      })}
     </div>
 
     <div class="settings-group-title">数据与存档</div>
@@ -261,7 +271,9 @@ function mainView() {
         iconName: "shield",
         color: "blue",
         name: "应用权限",
-        value: realInfo.geo === "granted" ? "网络 / 位置" : "网络"
+        value: `${["notify", "camera", "mic", "photos"].filter(
+          (n) => state.permissions?.[n] === true
+        ).length} 项已允许`
       })}
       ${row({
         act: "about",
@@ -499,22 +511,35 @@ function permissionsView() {
       )}　精度 ±${realInfo.coords.acc}m</div>`
     : "";
 
+  const perms = ["notify", "camera", "mic", "photos"]
+    .map((name) => {
+      const meta = permissionMeta(name);
+      if (!meta) return "";
+      return row({
+        act: `perm:${name}`,
+        iconName: name === "notify" ? "messages" : name === "camera" ? "camera" : name === "mic" ? "mic" : "folder",
+        color: name === "notify" ? "blue" : name === "camera" ? "gray" : name === "mic" ? "red" : "orange",
+        name: meta.title.replace(/^允许|？$/g, "").replace(/^「|」.*$/g, ""),
+        sub: meta.title,
+        value: permissionLabel(name)
+      });
+    })
+    .join("");
+
   return `${header("应用权限", true)}
   <div class="app-body">
     <div class="settings-group" style="margin-top:14px;">
-      ${row({ iconName: "globe", color: "green", name: "网络访问", value: "已允许" })}
-      ${row({ iconName: "lock", color: "blue", name: "存储与本地数据", value: "已允许" })}
+      ${perms}
       ${row({
         act: "requestLocation",
-        iconName: "shield",
-        color: "blue",
+        iconName: "globe",
+        color: "green",
         name: "位置信息",
         value: geoLabel
       })}
-      ${row({ iconName: "volume", color: "orange", name: "振动与通知", value: "已允许" })}
     </div>
     ${coords}
-    <div class="settings-note">权限由 Android 系统管理。定位仅用于显示当前位置，不会上传到服务器。</div>
+    <div class="settings-note">点击可重新请求权限。拒绝通知后，切出应用将收不到消息提醒；拒绝相机或麦克风只会影响对应功能。</div>
   </div>`;
 }
 
@@ -580,7 +605,12 @@ function devView() {
     <div class="settings-group">
       ${row({ act: "devChapter1", iconName: "clock", color: "blue", name: "跳到第一夜", value: "21:58" })}
       ${row({ act: "devChapter2", iconName: "clock", color: "purple", name: "跳到第二幕", value: "00:00" })}
+      ${row({ act: "devStory", iconName: "messages", color: "blue", name: "触发午夜短信", value: "调试" })}
       ${row({ act: "devUnlock", iconName: "shield", color: "green", name: "解锁全部线索", value: "调试" })}
+      ${row({ act: "devExplore", iconName: "home", color: "purple", name: "直接进入四层探索", value: "调试" })}
+      ${row({ act: "devResetExplore", iconName: "refresh", color: "gray", name: "重置四层探索状态", value: "调试" })}
+      ${row({ act: "devAbsence", iconName: "clock", color: "red", name: "预览久未回复结局", value: "缺席" })}
+      ${row({ act: "devResetPerms", iconName: "shield", color: "gray", name: "重置权限状态", value: "调试" })}
       ${row({ act: "saves", iconName: "storage", color: "blue", name: "存档与读档", value: "3 个槽位" })}
       ${row({ act: "devReset", iconName: "refresh", color: "red", name: "清除本机数据", sub: "进度、存档与设置" })}
     </div>
@@ -654,6 +684,16 @@ function onAct(act) {
   if (act === "permissions") {
     view = "permissions";
     render();
+    return;
+  }
+  if (act === "files") {
+    openApp("files");
+    return;
+  }
+  if (act.startsWith("perm:")) {
+    askPermission(act.slice(5), { force: true }).then(() => {
+      render();
+    });
     return;
   }
   if (act === "requestLocation") {
@@ -738,30 +778,95 @@ function onAct(act) {
       s.flags.hiddenSite = true;
       s.flags.anonMailAt = 1440;
       s.flags.anonMailFired = true;
+      delete s.flags.mail_choice_oldstudent2;
     });
     view = "main";
     render();
     toast("已跳到第二幕");
     return;
   }
+  if (act === "devStory") {
+    commit((s) => {
+      s.flags.netDown = true;
+      s.signal = 1;
+      s.settings.wifi = false;
+      s.fired.midnight = true;
+      s.msg = {
+        started: false,
+        done: false,
+        step: 0,
+        choice: null,
+        choiceAt: null,
+        running: false,
+        startedAt: null,
+        endedAt: null
+      };
+      s.demo = {
+        callDeclined: false,
+        callAnswered: false,
+        callEndedAt: null,
+        finished: false,
+        callOffered: false
+      };
+    });
+    startMidnightStory();
+    toast("已触发午夜短信");
+    return;
+  }
   if (act === "devUnlock") {
     commit((s) => {
       s.t = 1440;
-      ["readEmail", "chapter2", "hiddenSite", "oldBlog", "companySite", "room407Record", "anonMailFired"].forEach(
-        (key) => {
-          s.flags[key] = true;
-        }
-      );
+      [
+        "readEmail",
+        "chapter2",
+        "hiddenSite",
+        "oldBlog",
+        "companySite",
+        "room407Record",
+        "anonMailFired",
+        "zipUnlocked",
+        "evidenceRead",
+        "floorplanRead"
+      ].forEach((key) => {
+        s.flags[key] = true;
+      });
       s.fired.mail = true;
       s.fired.midnight = true;
       s.fired.chapter2 = true;
       s.demo.finished = true;
       s.photosUnlocked.dorm = true;
+      s.photosUnlocked.acceptance = true;
       s.flags.anonMailAt = 1440;
+      delete s.flags.mail_choice_oldstudent2;
     });
     view = "main";
     render();
     toast("线索已解锁");
+    return;
+  }
+  if (act === "devExplore") {
+    startExplore();
+    return;
+  }
+  if (act === "devResetExplore") {
+    commit((s) => {
+      delete s.flags.exploreStarted;
+      delete s.flags.exploreEnded;
+      delete s.flags.exploreEvidence;
+      delete s.flags.explorePhoto;
+      delete s.flags.exploreEnding;
+    });
+    toast("四层探索状态已重置");
+    return;
+  }
+  if (act === "devAbsence") {
+    showEnding("absent");
+    return;
+  }
+  if (act === "devResetPerms") {
+    resetPermissions();
+    render();
+    toast("权限状态已重置");
     return;
   }
   if (act === "devReset") {

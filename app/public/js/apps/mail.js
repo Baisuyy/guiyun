@@ -6,6 +6,7 @@ import { formatClock, formatDateFull, linkify, escapeHTML } from "../core/util.j
 import { toast } from "../ui/toast.js";
 import { PHOTOS } from "../data/story.js";
 import { showEnding } from "../ui/ending.js";
+import { startExplore } from "../ui/explore.js";
 
 let view = { type: "list", mailId: null };
 let unsub = null;
@@ -84,6 +85,16 @@ function attachmentHTML(att) {
       <span class="attachment-main">
         <span class="attachment-name">${escapeHTML(att.name)}</span>
         <span class="attachment-meta">${escapeHTML(att.meta)} · 点击在相册中查看</span>
+      </span>
+      <span class="attachment-arrow">›</span>
+    </button>`;
+  }
+  if (att.type === "file") {
+    return `<button class="attachment" data-attach-file="${att.fileId}">
+      <span class="attachment-thumb file">${icon("zip")}</span>
+      <span class="attachment-main">
+        <span class="attachment-name">${escapeHTML(att.name)}</span>
+        <span class="attachment-meta">${escapeHTML(att.meta)} · 点击在文件管理中打开</span>
       </span>
       <span class="attachment-arrow">›</span>
     </button>`;
@@ -181,7 +192,23 @@ function onChoice(id) {
     s.flags[`choice_${id}`] = true;
   });
   render();
-  setTimeout(() => showEnding(id), 320);
+
+  if (view.mailId !== "oldstudent2") {
+    setTimeout(() => showEnding(id), 320);
+    return;
+  }
+
+  if (id === "school") {
+    setTimeout(() => startExplore(), 520);
+    return;
+  }
+  if (id === "duty") {
+    setTimeout(() => showEnding("duty"), 420);
+    return;
+  }
+  if (id === "delete") {
+    setTimeout(() => showEnding("delete"), 420);
+  }
 }
 
 function render() {
@@ -208,6 +235,12 @@ function openMail(mailId) {
       s.flags.emailReadAt = s.t;
     });
     jumpTo(23 * 60 + 38);
+  }
+
+  if (mailId === "oldstudent2" && !state.flags.readEmail2) {
+    commit((s) => {
+      s.flags.readEmail2 = true;
+    });
   }
 
   view = { type: "detail", mailId };
@@ -309,6 +342,11 @@ export const mailApp = {
       const audio = e.target.closest("[data-attach-audio]");
       if (audio) {
         openApp("recorder", { recordingId: audio.dataset.attachAudio });
+        return;
+      }
+      const file = e.target.closest("[data-attach-file]");
+      if (file) {
+        openApp("files", { fileId: file.dataset.attachFile });
         return;
       }
       const link = e.target.closest("[data-open-url]");

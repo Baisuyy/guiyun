@@ -49,6 +49,12 @@ function freshState() {
       data: true,
       airplane: false
     },
+    permissions: {
+      notify: null,
+      camera: null,
+      mic: null,
+      photos: null
+    },
     msg: {
       started: false,
       done: false,
@@ -83,6 +89,7 @@ function loadState() {
       ...base,
       ...parsed,
       settings: { ...base.settings, ...(parsed.settings || {}) },
+      permissions: { ...base.permissions, ...(parsed.permissions || {}) },
       msg: { ...base.msg, ...(parsed.msg || {}) },
       browser: { ...base.browser, ...(parsed.browser || {}) },
       demo: { ...base.demo, ...(parsed.demo || {}) },

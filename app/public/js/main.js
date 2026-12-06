@@ -25,7 +25,9 @@ import {
   hideHeadsUp
 } from "./core/notify.js";
 import { startMidnightStory, resumeStoryOnBoot } from "./core/messageRunner.js";
+import { ensureNotificationPermission } from "./core/permissions.js";
 import { startIncomingCall } from "./ui/call.js";
+import { startExplore } from "./ui/explore.js";
 import { initAudio } from "./core/audio.js";
 import { icon, appIconHTML, APP_META, HOME_GRID, DOCK } from "./ui/icons.js";
 import { formatClock, formatDateCN } from "./core/util.js";
@@ -42,6 +44,7 @@ import { cameraApp } from "./apps/camera.js";
 import { notesApp } from "./apps/notes.js";
 import { recorderApp } from "./apps/recorder.js";
 import { settingsApp } from "./apps/settings.js";
+import { filesApp } from "./apps/files.js";
 import { weatherApp } from "./apps/weather.js";
 
 const $ = (id) => document.getElementById(id);
@@ -208,6 +211,7 @@ function unlock(then) {
     if (!currentAppId()) document.body.dataset.scene = "home";
     renderAll();
     if (typeof then === "function") then();
+    setTimeout(() => ensureNotificationPermission(), 700);
   }, 330);
 }
 
@@ -286,7 +290,7 @@ function fireMail() {
     app: "mail",
     appName: "邮件",
     title: "旧校友",
-    text: "你住的那间寝室，以前死过人",
+    text: "关于3号楼407，有件事想告诉你",
     target: { app: "mail", mailId: "oldstudent" },
     vibratePattern: [30, 60, 30]
   });
@@ -333,7 +337,7 @@ function fireChapterTwo() {
     app: "mail",
     appName: "邮件",
     title: "旧校友",
-    text: "林夏留下的东西不在寝室",
+    text: "关于四楼，还有一件事",
     target: { app: "mail", mailId: "oldstudent2" },
     vibratePattern: [30, 60, 30]
   });
@@ -619,6 +623,7 @@ function boot() {
     notesApp,
     recorderApp,
     settingsApp,
+    filesApp,
     weatherApp
   ]);
 
@@ -649,8 +654,10 @@ function boot() {
     jumpTo,
     openApp,
     startMidnightStory,
+    startExplore,
     notify,
     unlock,
+    ensureNotificationPermission,
     reset: resetAll
   };
 }

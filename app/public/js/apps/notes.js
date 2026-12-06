@@ -1,16 +1,41 @@
-import { state, commit } from "../core/store.js";
+import { state, commit, subscribe } from "../core/store.js";
 import { back as routerBack } from "../core/router.js";
 import { icon } from "../ui/icons.js";
 import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
 import { confirmDialog } from "../ui/dialog.js";
 import { toast } from "../ui/toast.js";
+import { CASE } from "../data/story.js";
+import { startExplore } from "../ui/explore.js";
 
 let hostEl = null;
+let unsub = null;
 let view = { type: "list" };
 let noteId = null;
 
 function nowLabel() {
   return `${formatDateFull(state.t)} ${formatClock(state.t)}`;
+}
+
+function clueDone(clue) {
+  return !!state.flags[clue.flag];
+}
+
+function progress() {
+  const done = CASE.clues.filter(clueDone).length;
+  return { done, total: CASE.clues.length };
+}
+
+function caseRowHTML() {
+  const { done, total } = progress();
+  const next = CASE.clues.find((c) => !clueDone(c));
+  return `<button class="case-row" data-case="1">
+    <span class="case-badge">调查</span>
+    <span class="case-main">
+      <span class="case-title">${CASE.title}</span>
+      <span class="case-sub">${next ? `下一步：${next.hint}` : "线索已收集完整"}</span>
+    </span>
+    <span class="case-progress">${done}/${total}</span>
+  </button>`;
 }
 
 function renderList() {
@@ -35,10 +60,72 @@ function renderList() {
       <button class="header-btn" data-act="new" aria-label="新建">${icon("plus")}</button>
     </header>
     <div class="app-body">
-      <div class="notes-list">${rows || '<div class="empty-state">没有备忘录。</div>'}</div>
+      <div class="notes-list">
+        ${caseRowHTML()}
+        <div class="notes-sep">我的备忘录</div>
+        ${rows || '<div class="empty-state">没有备忘录。</div>'}
+      </div>
     </div>
   </div>`;
   view = { type: "list" };
+  noteId = null;
+}
+
+function renderCase() {
+  const { done, total } = progress();
+  const next = CASE.clues.find((c) => !clueDone(c));
+  const inExplore =
+    state.flags.mail_choice_oldstudent2 === "school" && !state.flags.exploreEnded;
+
+  hostEl.innerHTML = `<div class="app notes-app">
+    <div class="sub-header">
+      <button class="header-btn back" data-act="back">${icon("back")}</button>
+      <div class="sub-title">调查笔记</div>
+    </div>
+    <div class="app-body">
+      <div class="case-detail">
+        <div class="case-detail-no">CASE 2015-12-18</div>
+        <h2>${CASE.title}</h2>
+        <p class="case-intro">${CASE.intro}</p>
+        <div class="case-progress-bar"><i style="width:${(done / total) * 100}%"></i></div>
+        <div class="case-progress-label">已确认 ${done} / ${total} 条线索</div>
+
+        <div class="case-block-title">你要做的事</div>
+        <ol class="case-objectives">
+          ${CASE.objectives.map((o) => `<li>${o}</li>`).join("")}
+        </ol>
+
+        <div class="case-block-title">线索</div>
+        <div class="case-clues">
+          ${CASE.clues
+            .map((c) => {
+              const ok = clueDone(c);
+              return `<div class="case-clue${ok ? " done" : ""}">
+                <span class="case-check">${ok ? icon("check") : ""}</span>
+                <span class="case-clue-main">
+                  <span class="case-clue-label">${c.label}</span>
+                  <span class="case-clue-hint">${ok ? "已记录" : c.hint}</span>
+                </span>
+              </div>`;
+            })
+            .join("")}
+        </div>
+
+        ${
+          next
+            ? `<div class="case-next"><b>下一步</b><span>${next.hint}</span></div>`
+            : `<div class="case-next done"><b>线索已收集完整</b><span>你可以回学校了。</span></div>`
+        }
+
+        ${
+          inExplore
+            ? `<button class="case-explore-btn" data-act="explore">进入四层</button>`
+            : ""
+        }
+      </div>
+    </div>
+  </div>`;
+  view = { type: "case" };
   noteId = null;
 }
 
@@ -113,7 +200,9 @@ function createNote() {
 
 function onAct(act) {
   if (act === "back") {
-    renderList();
+    if (view.type === "detail") renderList();
+    else if (view.type === "case") renderList();
+    else routerBack();
     return;
   }
   if (act === "new") {
@@ -122,6 +211,10 @@ function onAct(act) {
   }
   if (act === "search") {
     toast("搜索备忘录");
+    return;
+  }
+  if (act === "explore") {
+    startExplore();
     return;
   }
   if (act === "delete" && noteId) {
@@ -156,10 +249,20 @@ export const notesApp = {
         onAct(act.dataset.act);
         return;
       }
+      const caseEl = e.target.closest("[data-case]");
+      if (caseEl) {
+        renderCase();
+        return;
+      }
       const row = e.target.closest("[data-note]");
       if (row) renderDetail(row.dataset.note);
     };
     host.addEventListener("click", onClick);
+
+    unsub = subscribe(() => {
+      if (view.type === "list") renderList();
+      else if (view.type === "case") renderCase();
+    });
 
     if (params.noteId) {
       setTimeout(() => renderDetail(params.noteId), 80);
@@ -167,6 +270,8 @@ export const notesApp = {
 
     return () => {
       host.removeEventListener("click", onClick);
+      if (unsub) unsub();
+      unsub = null;
       hostEl = null;
     };
   },
