@@ -2,6 +2,9 @@ name: Android Smoke Test
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-smoke.yml"
 
 permissions:
   contents: read
