@@ -2,6 +2,7 @@ import { state, commit } from "./store.js";
 import { notifIconHTML, appName } from "../ui/icons.js";
 import { timeAgoLabel, escapeHTML, vibrate } from "./util.js";
 import { playNotification } from "./audio.js";
+import { currentAppId } from "./router.js";
 
 let openHandler = null;
 let headsUpTimer = null;
@@ -11,9 +12,22 @@ export function setNotificationOpenHandler(fn) {
   openHandler = fn;
 }
 
+function notificationsAllowed() {
+  return state.permissions?.notifications !== "denied";
+}
+
+function isTargetActive(target) {
+  if (!target || target.app !== "messages" || !target.threadId) return false;
+  return currentAppId() === "messages" && window.__wszxActiveThread === target.threadId;
+}
+
+function dismissMarkup(n) {
+  return `<span class="notif-dismiss" data-notif-dismiss="${escapeHTML(n.id)}" role="button" aria-label="清除通知">×</span>`;
+}
+
 export function notificationCardHTML(n, variant = "lock") {
   const cardClass = variant === "shade" ? "shade-notification" : "lock-notification";
-  return `<button class="${cardClass}" data-notif-id="${n.id}">
+  return `<button class="${cardClass}" data-notif-id="${escapeHTML(n.id)}">
     ${notifIconHTML(n.app)}
     <span class="notif-body">
       <span class="notif-top">
@@ -23,6 +37,7 @@ export function notificationCardHTML(n, variant = "lock") {
       <span class="notif-title">${escapeHTML(n.title)}</span>
       <span class="notif-text">${escapeHTML(n.text)}</span>
     </span>
+    ${dismissMarkup(n)}
   </button>`;
 }
 
@@ -36,6 +51,8 @@ export function notify({
   silent = false,
   vibratePattern = [22, 42, 22]
 }) {
+  if (isTargetActive(target)) return null;
+
   const notif = {
     id: id || `n-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
     app,
@@ -53,12 +70,15 @@ export function notify({
     if (s.notifications.length > 30) s.notifications.length = 30;
   });
 
-  if (!silent) {
+  const allowed = notificationsAllowed();
+  if (!silent && allowed) {
     playNotification();
     if (state.settings.vibrate) vibrate(vibratePattern);
     if (document.body.dataset.scene !== "lock" && isShadeClosed()) {
       showHeadsUp(notif);
     }
+  } else if (!silent && !allowed) {
+    if (state.settings.vibrate) vibrate([12, 30, 12]);
   }
 
   return notif;
@@ -73,7 +93,7 @@ export function showHeadsUp(notif) {
   const el = document.getElementById("heads-up");
   if (!el) return;
 
-  el.innerHTML = `<button class="heads-up" data-notif-id="${notif.id}">
+  el.innerHTML = `<button class="heads-up" data-notif-id="${escapeHTML(notif.id)}">
     ${notifIconHTML(notif.app)}
     <span class="notif-body">
       <span class="notif-top">
@@ -83,6 +103,7 @@ export function showHeadsUp(notif) {
       <span class="notif-title">${escapeHTML(notif.title)}</span>
       <span class="notif-text">${escapeHTML(notif.text)}</span>
     </span>
+    ${dismissMarkup(notif)}
   </button>`;
 
   const card = el.firstElementChild;
@@ -92,7 +113,7 @@ export function showHeadsUp(notif) {
   if (headsUpTimer) clearTimeout(headsUpTimer);
   if (hideTimer) clearTimeout(hideTimer);
 
-  headsUpTimer = setTimeout(() => hideHeadsUp(), 4800);
+  headsUpTimer = setTimeout(() => hideHeadsUp(), 5200);
 }
 
 export function hideHeadsUp() {
@@ -117,13 +138,27 @@ export function markNotificationRead(id) {
   });
 }
 
+export function dismissNotification(id) {
+  const buttons = document.querySelectorAll(
+    `[data-notif-id="${String(id).replace(/"/g, '\\"')}"]`
+  );
+  buttons.forEach((card) => {
+    card.classList.add("is-dismissing");
+    setTimeout(() => card.remove(), 220);
+  });
+  const heads = document.getElementById("heads-up");
+  if (heads?.querySelector(`[data-notif-id="${String(id).replace(/"/g, '\\"')}"]`)) {
+    hideHeadsUp();
+  }
+  commit((s) => {
+    s.notifications = s.notifications.filter((n) => n.id !== id);
+  });
+}
+
 export function openNotification(id) {
   const n = state.notifications.find((item) => item.id === id);
   if (!n) return;
-  commit((s) => {
-    const item = s.notifications.find((x) => x.id === id);
-    if (item) item.read = true;
-  });
+  markNotificationRead(id);
   hideHeadsUp();
   if (typeof openHandler === "function") openHandler(n.target, n);
 }
@@ -132,19 +167,58 @@ export function bindNotificationList(root) {
   if (!root || root.dataset.bound === "1") return;
   root.dataset.bound = "1";
   root.addEventListener("click", (e) => {
+    if (root.dataset.swipedAt && Date.now() - Number(root.dataset.swipedAt) < 360) {
+      return;
+    }
+    const dismiss = e.target.closest("[data-notif-dismiss]");
+    if (dismiss) {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissNotification(dismiss.dataset.notifDismiss);
+      return;
+    }
     const card = e.target.closest("[data-notif-id]");
     if (!card) return;
     openNotification(card.dataset.notifId);
   });
 }
 
+export function bindNotificationGestures(root) {
+  if (!root || root.dataset.gestureBound === "1") return;
+  root.dataset.gestureBound = "1";
+  let startY = null;
+  let card = null;
+
+  root.addEventListener(
+    "touchstart",
+    (e) => {
+      const target = e.target.closest("[data-notif-id]");
+      if (!target) return;
+      card = target;
+      startY = e.touches[0] ? e.touches[0].clientY : null;
+    },
+    { passive: true }
+  );
+
+  root.addEventListener(
+    "touchend",
+    (e) => {
+      const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : 0;
+      if (startY != null && card && startY - endY > 26) {
+        root.dataset.swipedAt = String(Date.now());
+        dismissNotification(card.dataset.notifId);
+      }
+      startY = null;
+      card = null;
+    },
+    { passive: true }
+  );
+}
+
 export function bindHeadsUp() {
   const el = document.getElementById("heads-up");
   if (!el || el.dataset.bound === "1") return;
   el.dataset.bound = "1";
-  el.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-notif-id]");
-    if (!card) return;
-    openNotification(card.dataset.notifId);
-  });
+  bindNotificationList(el);
+  bindNotificationGestures(el);
 }

@@ -6,6 +6,7 @@ import { formatClock, formatDateFull, linkify, escapeHTML } from "../core/util.j
 import { toast } from "../ui/toast.js";
 import { PHOTOS } from "../data/story.js";
 import { showEnding } from "../ui/ending.js";
+import { startExploration } from "../ui/explore.js";
 
 let view = { type: "list", mailId: null };
 let unsub = null;
@@ -179,9 +180,19 @@ function onChoice(id) {
   commit((s) => {
     s.flags[`mail_choice_${view.mailId}`] = id;
     s.flags[`choice_${id}`] = true;
+    s.flags.storyChoice = id;
   });
   render();
-  setTimeout(() => showEnding(id), 320);
+
+  if (id === "school") {
+    setTimeout(() => startExploration(), 320);
+    return;
+  }
+  if (id === "duty") {
+    setTimeout(() => showEnding("line"), 320);
+    return;
+  }
+  setTimeout(() => showEnding("silent"), 320);
 }
 
 function render() {
@@ -207,7 +218,14 @@ function openMail(mailId) {
       s.flags.readEmail = true;
       s.flags.emailReadAt = s.t;
     });
+    toast("已记录到备忘录 · 调查笔记");
     jumpTo(23 * 60 + 38);
+  }
+  if (mailId === "oldstudent2" && !state.flags.readEmail2) {
+    commit((s) => {
+      s.flags.readEmail2 = true;
+      s.flags.email2ReadAt = s.t;
+    });
   }
 
   view = { type: "detail", mailId };

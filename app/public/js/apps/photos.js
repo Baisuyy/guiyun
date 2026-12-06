@@ -2,13 +2,14 @@ import { state, subscribe, commit } from "../core/store.js";
 import { PHOTOS } from "../data/story.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
+import { requestPermission } from "../core/permissions.js";
 
 let hostEl = null;
 let unsub = null;
 let viewer = null;
 let lastSignature = "";
 
-const ORDER = ["dorm", "campus", "corridor", "seal", "acceptance"];
+const ORDER = ["dorm", "campus", "corridor", "seal", "diary", "acceptance", "shot"];
 
 function isUnlocked(photo) {
   if (!photo.lockedUntil) return true;
@@ -16,6 +17,7 @@ function isUnlocked(photo) {
   if (photo.lockedUntil === "msg") return !!state.photosUnlocked.dorm;
   if (photo.lockedUntil === "chapter2") return !!state.flags.chapter2;
   if (photo.lockedUntil === "hiddenSite") return !!state.flags.hiddenSite;
+  if (photo.lockedUntil === "archive") return !!state.flags.archiveDecrypted;
   return true;
 }
 
@@ -106,7 +108,7 @@ function openViewer(photoId) {
 
   const el = document.createElement("div");
   el.className = "photo-viewer";
-  if (["seal", "dorm", "diary"].includes(photoId)) el.classList.add("archive-photo");
+  if (["seal", "dorm", "diary", "acceptance"].includes(photoId)) el.classList.add("archive-photo");
   el.innerHTML = `<div class="pv-top">
       <button class="pv-close" data-pv="close" aria-label="关闭">${icon("close")}</button>
       <div class="pv-title">${photo.title}</div>
@@ -149,6 +151,9 @@ export const photosApp = {
   mount(host, params = {}) {
     hostEl = host;
     render();
+    if (state.permissions?.photos == null) {
+      setTimeout(() => requestPermission("photos"), 320);
+    }
     if (params.photoId) {
       setTimeout(() => openViewer(params.photoId), 80);
     }

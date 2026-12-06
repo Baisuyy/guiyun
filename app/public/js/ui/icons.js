@@ -10,6 +10,7 @@ const GLYPHS = {
   weather: `<circle cx="8.8" cy="8.4" r="3.1"/><path d="M8.8 3.5v1.1M8.8 12.2v1.1M3.9 8.4h1.1M12.6 8.4h1.1M5.3 4.9l.8.8M11.5 11.1l.8.8M5.3 11.9l.8-.8M11.5 5.7l.8-.8"/><path d="M9.8 18.4h7.5a3 3 0 0 0 .2-6 4.1 4.1 0 0 0-7.8-.7 3.4 3.4 0 0 0 .1 6.7z"/>`,
   forum: `<path d="M12 3.6l4.3 5.1h-2.6l3.6 4.2h-3l2.7 3.4H7l2.7-3.4h-3l3.6-4.2H7.7z"/><path d="M12 16.3v4.1"/>`,
   camera: `<path d="M4 8.5h4l1.5-2h5L16 8.5h4v10H4z"/><circle cx="12" cy="13" r="3.2"/>`,
+  files: `<path d="M3.6 7.3a2 2 0 0 1 2-2h4l1.7 2h7.1a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z"/><path d="M3.8 10.2h16.4"/>`,
   system: `<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v3M12 18.2v3M4.5 7.5l2.6 1.5M16.9 15l2.6 1.5M19.5 7.5l-2.6 1.5M7.1 15l-2.6 1.5"/>`
 };
 
@@ -92,6 +93,12 @@ export const APP_META = {
     colors: ["#64707f", "#303a46"],
     glyph: "camera"
   },
+  files: {
+    id: "files",
+    name: "文件管理",
+    colors: ["#e0a84c", "#a8701e"],
+    glyph: "files"
+  },
   notes: {
     id: "notes",
     name: "备忘录",
@@ -131,7 +138,16 @@ export const APP_META = {
   }
 };
 
-export const HOME_GRID = ["photos", "camera", "notes", "recorder", "weather", "forum", "settings"];
+export const HOME_GRID = [
+  "photos",
+  "camera",
+  "files",
+  "notes",
+  "recorder",
+  "weather",
+  "forum",
+  "settings"
+];
 export const DOCK = ["phone", "messages", "browser", "mail"];
 
 export function icon(name, cls = "") {

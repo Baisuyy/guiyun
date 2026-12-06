@@ -1,8 +1,9 @@
-import { state } from "../core/store.js";
+import { state, commit } from "../core/store.js";
 import { RECORDINGS } from "../data/story.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
 import { startStatic, stopStatic, playKnock } from "../core/audio.js";
+import { isGranted, requestPermission } from "../core/permissions.js";
 
 let hostEl = null;
 let currentId = null;
@@ -185,7 +186,14 @@ function toggle() {
   if (progress >= rec.duration) progress = 0;
   playing = true;
   updatePlayback();
-  if (currentId === "rec2015") startStatic();
+  if (currentId === "rec2015") {
+    startStatic();
+    if (!state.flags.rec2015Played) {
+      commit((s) => {
+        s.flags.rec2015Played = true;
+      });
+    }
+  }
 
   ticker = setInterval(() => {
     if (!playing) return;
@@ -232,6 +240,12 @@ function onAct(act) {
     return;
   }
   if (act === "record") {
+    if (!isGranted("microphone")) {
+      requestPermission("microphone").then((ok) => {
+        if (ok) toast("麦克风已开启 · 请按住红色按钮录音", 1800);
+      });
+      return;
+    }
     toast("存储空间不足，无法开始录音");
   }
 }

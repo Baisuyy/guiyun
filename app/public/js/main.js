@@ -20,10 +20,13 @@ import {
   notify,
   setNotificationOpenHandler,
   bindNotificationList,
+  bindNotificationGestures,
   bindHeadsUp,
   notificationCardHTML,
   hideHeadsUp
 } from "./core/notify.js";
+import { requestPermission } from "./core/permissions.js";
+import { startExploration } from "./ui/explore.js";
 import { startMidnightStory, resumeStoryOnBoot } from "./core/messageRunner.js";
 import { startIncomingCall } from "./ui/call.js";
 import { initAudio } from "./core/audio.js";
@@ -39,6 +42,7 @@ import { phoneApp } from "./apps/phone.js";
 import { browserApp } from "./apps/browser.js";
 import { photosApp } from "./apps/photos.js";
 import { cameraApp } from "./apps/camera.js";
+import { filesApp } from "./apps/files.js";
 import { notesApp } from "./apps/notes.js";
 import { recorderApp } from "./apps/recorder.js";
 import { settingsApp } from "./apps/settings.js";
@@ -208,6 +212,9 @@ function unlock(then) {
     if (!currentAppId()) document.body.dataset.scene = "home";
     renderAll();
     if (typeof then === "function") then();
+    if (state.permissions.notifications == null) {
+      setTimeout(() => requestPermission("notifications"), 520);
+    }
   }, 330);
 }
 
@@ -286,7 +293,7 @@ function fireMail() {
     app: "mail",
     appName: "邮件",
     title: "旧校友",
-    text: "你住的那间寝室，以前死过人",
+    text: "关于3号楼407，有件事想告诉你",
     target: { app: "mail", mailId: "oldstudent" },
     vibratePattern: [30, 60, 30]
   });
@@ -333,7 +340,7 @@ function fireChapterTwo() {
     app: "mail",
     appName: "邮件",
     title: "旧校友",
-    text: "林夏留下的东西不在寝室",
+    text: "如果周一之前没人去拿，它会和其他东西一起被清走。",
     target: { app: "mail", mailId: "oldstudent2" },
     vibratePattern: [30, 60, 30]
   });
@@ -549,6 +556,10 @@ function bindUI() {
   $("lock-screen").addEventListener(
     "touchstart",
     (e) => {
+      if (e.target.closest("[data-notif-id]")) {
+        touchStartY = null;
+        return;
+      }
       touchStartY = e.touches[0] ? e.touches[0].clientY : null;
     },
     { passive: true }
@@ -616,6 +627,7 @@ function boot() {
     browserApp,
     photosApp,
     cameraApp,
+    filesApp,
     notesApp,
     recorderApp,
     settingsApp,
@@ -627,6 +639,8 @@ function boot() {
   bindHeadsUp();
   bindNotificationList($("lock-notifications"));
   bindNotificationList($("shade-notifications"));
+  bindNotificationGestures($("lock-notifications"));
+  bindNotificationGestures($("shade-notifications"));
   bindUI();
   bindKeyboard();
   initArgEvents();
@@ -651,6 +665,8 @@ function boot() {
     startMidnightStory,
     notify,
     unlock,
+    startExploration,
+    requestPermission,
     reset: resetAll
   };
 }

@@ -3,6 +3,7 @@ import { closeApp, openApp } from "../core/router.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
 import { formatClock, formatDateFull } from "../core/util.js";
+import { isGranted, requestPermission } from "../core/permissions.js";
 
 let hostEl = null;
 let stream = null;
@@ -157,6 +158,13 @@ async function startStream() {
   if (state.cameraShot || shot) return;
   const video = hostEl.querySelector("#cam-video");
   if (!video) return;
+  if (!isGranted("camera")) {
+    const ok = await requestPermission("camera");
+    if (!ok) {
+      setHint("未获得相机权限 · 可调用系统相机");
+      return;
+    }
+  }
   if (!navigator.mediaDevices?.getUserMedia) {
     setHint("相机不可用 · 可调用系统相机");
     return;

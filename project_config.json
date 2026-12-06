@@ -34,7 +34,11 @@
     "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.VIBRATE",
     "android.permission.WAKE_LOCK",
-    "android.permission.CAMERA"
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.READ_MEDIA_IMAGES",
+    "android.permission.READ_EXTERNAL_STORAGE"
   ],
   "createTime": 1796535046731,
   "lastModified": 1796535048987,

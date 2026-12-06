@@ -3,11 +3,16 @@ import { MIDNIGHT_SCRIPT, CONTACTS, INCOMING_CALL } from "../data/story.js";
 import { notify } from "./notify.js";
 import { currentAppId } from "./router.js";
 import { startIncomingCall, isCallActive } from "../ui/call.js";
+import { showEnding } from "../ui/ending.js";
 import { toast } from "../ui/toast.js";
 
 let running = false;
 let timer = null;
 let callTimer = null;
+let idleTimer = null;
+
+const IDLE_FIRST = 52000;
+const IDLE_FINAL = 36000;
 
 export function setActiveThread(threadId) {
   window.__wszxActiveThread = threadId || "";
@@ -33,25 +38,67 @@ function advance() {
   });
 }
 
-function notifyIncoming(step, text) {
-  const threadId = MIDNIGHT_SCRIPT.threadId;
+function deliverIncoming(threadId, payload, { headsUp = true } = {}) {
   const active = chatIsActive(threadId);
   pushMessage(
     threadId,
-    { id: `m-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, from: "them", text, at: state.t },
+    {
+      id: `m-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+      from: "them",
+      at: state.t,
+      ...payload
+    },
     { unread: !active }
   );
 
   if (!active) {
     notify({
-      id: "msg-chen",
+      id: `msg-${threadId}`,
       app: "messages",
-      title: "陈默",
-      text,
-      target: { app: "messages", threadId: "chen" },
-      silent: !step.notify
+      title: threadId === "chen" ? "陈默" : "未知号码",
+      text: payload.type === "image" ? "[图片]" : payload.text,
+      target: { app: "messages", threadId },
+      silent: !headsUp,
+      vibratePattern: [26, 46, 26]
     });
   }
+}
+
+function clearIdle() {
+  if (idleTimer) {
+    clearTimeout(idleTimer);
+    idleTimer = null;
+  }
+}
+
+function startIdleTimer(stepIndex) {
+  clearIdle();
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    if (state.msg.choice !== stepIndex) return;
+    deliverIncoming("chen", { text: "你还在吗" });
+    idleTimer = setTimeout(() => autoIdleChoice(stepIndex), IDLE_FINAL);
+  }, IDLE_FIRST);
+}
+
+function autoIdleChoice(stepIndex) {
+  idleTimer = null;
+  if (state.msg.choice !== stepIndex) return;
+  commit((s) => {
+    s.msg.choice = null;
+    s.msg.step = stepIndex + 1;
+    s.flags.ignoredChen = true;
+  });
+  deliverIncoming("chen", { text: "算了。当我没说。" });
+  running = true;
+  setTimeout(() => {
+    running = false;
+    runNext();
+  }, 1000);
+}
+
+function notifyIncoming(step, text) {
+  deliverIncoming(MIDNIGHT_SCRIPT.threadId, { text });
 }
 
 function runNext() {
@@ -69,6 +116,7 @@ function runNext() {
     commit((s) => {
       s.msg.choice = s.msg.step;
     });
+    startIdleTimer(state.msg.step);
     return;
   }
 
@@ -93,31 +141,11 @@ function runNext() {
           s.photosUnlocked.dorm = true;
           s.flags.msgPhoto = true;
         });
-        {
-          const active = chatIsActive("chen");
-          pushMessage(
-            "chen",
-            {
-              id: `m-${Date.now()}-img`,
-              from: "them",
-              type: "image",
-              photoId: step.photoId,
-              text: "图片",
-              at: state.t
-            },
-            { unread: !active }
-          );
-          if (!active) {
-            notify({
-              id: "msg-chen",
-              app: "messages",
-              title: "陈默",
-              text: "[图片]",
-              target: { app: "messages", threadId: "chen" },
-              silent: true
-            });
-          }
-        }
+        deliverIncoming("chen", {
+          type: "image",
+          photoId: step.photoId,
+          text: "图片"
+        });
         advance();
         running = false;
         runNext();
@@ -181,6 +209,7 @@ export function chooseOption(index) {
   const option = step.options[index];
   if (!option) return;
 
+  clearIdle();
   pushMessage("chen", {
     id: `m-${Date.now()}-me`,
     from: "me",
@@ -198,16 +227,7 @@ export function chooseOption(index) {
   typing(true);
   setTimeout(() => {
     typing(false);
-    pushMessage(
-      "chen",
-      {
-        id: `m-${Date.now()}-r`,
-        from: "them",
-        text: option.response,
-        at: state.t
-      },
-      { unread: !chatIsActive("chen") }
-    );
+    deliverIncoming("chen", { text: option.response });
     setTimeout(() => {
       running = false;
       runNext();
@@ -217,6 +237,7 @@ export function chooseOption(index) {
 
 function finishStory() {
   if (state.msg.done) return;
+  clearIdle();
   commit((s) => {
     s.msg.done = true;
     s.msg.running = false;
@@ -261,26 +282,15 @@ function offerIncomingCall() {
         s.demo.finished = true;
         s.demo.callEndedAt = s.t;
       });
-      const active = chatIsActive("chen");
-      pushMessage(
-        "chen",
-        {
-          id: `m-${Date.now()}-miss`,
-          from: "them",
-          text: "你为什么不接电话。",
-          at: state.t
-        },
-        { unread: !active }
-      );
-      if (!active) {
-        notify({
-          id: "msg-chen",
-          app: "messages",
-          title: "陈默",
-          text: "你为什么不接电话。",
-          target: { app: "messages", threadId: "chen" },
-          silent: false
-        });
+      deliverIncoming("chen", { text: "你为什么不接电话。" });
+      if (state.flags.ignoredChen) {
+        setTimeout(() => {
+          deliverIncoming("chen", { text: "我上四楼了。" });
+          setTimeout(() => {
+            deliverIncoming("chen", { text: "你看到这条的时候，别上来。" });
+            setTimeout(() => showEnding("absent"), 2600);
+          }, 2600);
+        }, 1800);
       }
     },
     onEnd: (info) => {
@@ -320,5 +330,14 @@ export function clearStoryTimers() {
     clearTimeout(callTimer);
     callTimer = null;
   }
+  clearIdle();
   running = false;
+}
+
+export function triggerIdleBranch() {
+  clearIdle();
+  commit((s) => {
+    s.flags.ignoredChen = true;
+  });
+  showEnding("absent");
 }

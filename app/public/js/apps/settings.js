@@ -1,6 +1,24 @@
-import { state, commit, resetAll, SLOT_COUNT, slotInfo, saveSlot, loadSlot, deleteSlot } from "../core/store.js";
+import {
+  state,
+  commit,
+  pushMessage,
+  resetAll,
+  SLOT_COUNT,
+  slotInfo,
+  saveSlot,
+  loadSlot,
+  deleteSlot
+} from "../core/store.js";
+import { notify } from "../core/notify.js";
 import { ENDINGS } from "../data/endings.js";
 import { showEnding } from "../ui/ending.js";
+import { startExploration } from "../ui/explore.js";
+import { triggerIdleBranch } from "../core/messageRunner.js";
+import {
+  permissionLabel,
+  requestPermission,
+  resetPermissions
+} from "../core/permissions.js";
 import { back as routerBack } from "../core/router.js";
 import { icon } from "../ui/icons.js";
 import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
@@ -261,7 +279,7 @@ function mainView() {
         iconName: "shield",
         color: "blue",
         name: "应用权限",
-        value: realInfo.geo === "granted" ? "网络 / 位置" : "网络"
+        value: "通知 / 相机 / 麦克风"
       })}
       ${row({
         act: "about",
@@ -501,7 +519,43 @@ function permissionsView() {
 
   return `${header("应用权限", true)}
   <div class="app-body">
-    <div class="settings-group" style="margin-top:14px;">
+    <div class="settings-group-title">万寿中学</div>
+    <div class="settings-group">
+      ${row({
+        act: "requestPerm:notifications",
+        iconName: "volume",
+        color: "orange",
+        name: "通知",
+        sub: "邮件、短信、来电与系统警报",
+        value: permissionLabel("notifications")
+      })}
+      ${row({
+        act: "requestPerm:camera",
+        iconName: "camera",
+        color: "gray",
+        name: "相机",
+        sub: "拍摄现场照片",
+        value: permissionLabel("camera")
+      })}
+      ${row({
+        act: "requestPerm:microphone",
+        iconName: "mic",
+        color: "red",
+        name: "麦克风",
+        sub: "录制环境声与语音备忘",
+        value: permissionLabel("microphone")
+      })}
+      ${row({
+        act: "requestPerm:photos",
+        iconName: "image",
+        color: "purple",
+        name: "照片和视频",
+        sub: "读取附件与保存照片",
+        value: permissionLabel("photos")
+      })}
+    </div>
+    <div class="settings-group-title">系统</div>
+    <div class="settings-group">
       ${row({ iconName: "globe", color: "green", name: "网络访问", value: "已允许" })}
       ${row({ iconName: "lock", color: "blue", name: "存储与本地数据", value: "已允许" })}
       ${row({
@@ -511,10 +565,16 @@ function permissionsView() {
         name: "位置信息",
         value: geoLabel
       })}
-      ${row({ iconName: "volume", color: "orange", name: "振动与通知", value: "已允许" })}
+      ${row({
+        act: "resetPermissions",
+        iconName: "refresh",
+        color: "red",
+        name: "重置应用权限",
+        value: "调试"
+      })}
     </div>
     ${coords}
-    <div class="settings-note">权限由 Android 系统管理。定位仅用于显示当前位置，不会上传到服务器。</div>
+    <div class="settings-note">权限由 Android 系统管理。拒绝授权不会中断主线，但相机会降级为系统拍照，部分支线线索会缺失。</div>
   </div>`;
 }
 
@@ -581,6 +641,10 @@ function devView() {
       ${row({ act: "devChapter1", iconName: "clock", color: "blue", name: "跳到第一夜", value: "21:58" })}
       ${row({ act: "devChapter2", iconName: "clock", color: "purple", name: "跳到第二幕", value: "00:00" })}
       ${row({ act: "devUnlock", iconName: "shield", color: "green", name: "解锁全部线索", value: "调试" })}
+      ${row({ act: "devExplore", iconName: "flashlight", color: "gray", name: "进入四层探索", value: "演出" })}
+      ${row({ act: "devIdle", iconName: "clock", color: "orange", name: "触发久未回复分支", value: "结局" })}
+      ${row({ act: "devMessage", iconName: "messages", color: "blue", name: "模拟一条新短信", value: "通知测试" })}
+      ${row({ act: "resetPermissions", iconName: "refresh", color: "blue", name: "重置运行时权限", value: "调试" })}
       ${row({ act: "saves", iconName: "storage", color: "blue", name: "存档与读档", value: "3 个槽位" })}
       ${row({ act: "devReset", iconName: "refresh", color: "red", name: "清除本机数据", sub: "进度、存档与设置" })}
     </div>
@@ -602,7 +666,7 @@ function devView() {
       <b>免责声明</b>
       <p>本作为虚构的互动叙事作品。万寿区实验中学、万寿建工及所有人物、事件均为虚构，与任何真实学校、单位或个人无关。</p>
       <p>作品包含闪烁画面、突发音效与惊悚内容，建议在光线充足的环境下体验；有光敏性癫痫或心脏不适者请勿游玩。</p>
-      <p>“读取真实设备信息”仅在本地展示，不会上传服务器；相机与定位权限由系统管理，拒绝授权不影响主要流程。</p>
+      <p>“读取真实设备信息”仅在本地展示，不会上传服务器；相机、麦克风、照片与定位权限均由系统管理，拒绝授权不会中断主线，只会影响部分线索与结局。</p>
       <p>请勿模仿作品中任何行为。素材仅用于非商业演示。</p>
     </div>
   </div>`;
@@ -695,6 +759,45 @@ function onAct(act) {
     return;
   }
 
+  if (act.startsWith("requestPerm:")) {
+    const name = act.slice("requestPerm:".length);
+    requestPermission(name, { force: true }).then(() => {
+      if (view === "permissions") render();
+    });
+    return;
+  }
+  if (act === "resetPermissions") {
+    resetPermissions();
+    toast("已重置应用权限");
+    if (view === "permissions" || view === "dev") render();
+    return;
+  }
+  if (act === "devExplore") {
+    startExploration();
+    return;
+  }
+  if (act === "devIdle") {
+    triggerIdleBranch();
+    return;
+  }
+  if (act === "devMessage") {
+    const text = "测试消息：你看到我了吗";
+    pushMessage(
+      "chen",
+      { id: `m-${Date.now()}-dev`, from: "them", text, at: state.t },
+      { unread: true }
+    );
+    notify({
+      id: "msg-chen",
+      app: "messages",
+      title: "陈默",
+      text,
+      target: { app: "messages", threadId: "chen" },
+      vibratePattern: [26, 46, 26]
+    });
+    toast("已模拟一条新短信");
+    return;
+  }
   if (act.startsWith("devEnding:")) {
     showEnding(act.slice("devEnding:".length));
     return;
@@ -747,11 +850,27 @@ function onAct(act) {
   if (act === "devUnlock") {
     commit((s) => {
       s.t = 1440;
-      ["readEmail", "chapter2", "hiddenSite", "oldBlog", "companySite", "room407Record", "anonMailFired"].forEach(
-        (key) => {
-          s.flags[key] = true;
-        }
-      );
+      [
+        "readEmail",
+        "readEmail2",
+        "chapter2",
+        "hiddenSite",
+        "oldBlog",
+        "companySite",
+        "room407Record",
+        "anonMailFired",
+        "archiveDecrypted",
+        "rec2015Played",
+        "fourthFloor",
+        "storyChoice"
+      ].forEach((key) => {
+        s.flags[key] = true;
+      });
+      delete s.flags.mail_choice_oldstudent2;
+      delete s.flags.choice_school;
+      delete s.flags.choice_duty;
+      delete s.flags.choice_delete;
+      delete s.flags.storyChoice;
       s.fired.mail = true;
       s.fired.midnight = true;
       s.fired.chapter2 = true;

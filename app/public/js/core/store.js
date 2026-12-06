@@ -60,6 +60,12 @@ function freshState() {
     },
     endings: {},
     cameraShot: null,
+    permissions: {
+      notifications: null,
+      camera: null,
+      microphone: null,
+      photos: null
+    },
     call: null,
     battery: META.batteryStart,
     signal: 4,
@@ -79,6 +85,13 @@ function loadState() {
     if (!raw) return base;
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.v !== SAVE_VERSION) return base;
+    const notes = Array.isArray(parsed.notes) ? parsed.notes.slice() : base.notes.slice();
+    ["case", "n10", "n11"].forEach((id) => {
+      if (!notes.some((n) => n.id === id)) {
+        const missing = base.notes.find((n) => n.id === id);
+        if (missing) notes.unshift({ ...missing });
+      }
+    });
     return {
       ...base,
       ...parsed,
@@ -86,8 +99,9 @@ function loadState() {
       msg: { ...base.msg, ...(parsed.msg || {}) },
       browser: { ...base.browser, ...(parsed.browser || {}) },
       demo: { ...base.demo, ...(parsed.demo || {}) },
+      permissions: { ...base.permissions, ...(parsed.permissions || {}) },
       threads: { ...base.threads, ...(parsed.threads || {}) },
-      notes: Array.isArray(parsed.notes) ? parsed.notes : base.notes,
+      notes,
       callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : base.callLogs
     };
   } catch {
