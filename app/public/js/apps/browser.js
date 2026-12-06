@@ -102,6 +102,49 @@ function updateChrome() {
   if (forwardBtn) forwardBtn.disabled = hIndex >= history.length - 1;
 }
 
+function isOffline() {
+  return !!state.flags.netDown || !!state.flags.offline || navigator.onLine === false;
+}
+
+function fireArg(type, detail = {}) {
+  window.dispatchEvent(new CustomEvent("arg-event", { detail: { type, ...detail } }));
+}
+
+function enhancePage(pageEl, url) {
+  if (!pageEl) return;
+  if (url === URLS.creepy404 || url.startsWith(URLS.creepy404 + "?")) {
+    pageEl.classList.add("creepy-glitch");
+    fireArg("creepy-404");
+    setTimeout(() => {
+      const text = pageEl.querySelector("#creepy-text");
+      if (text) text.textContent = "你已经在四楼了。";
+      pageEl.classList.add("creepy-on");
+    }, 1800);
+  }
+  if (url === URLS.blogLinxia || url.startsWith(URLS.blogLinxia)) {
+    pageEl.classList.add("blog-soft");
+    setTimeout(() => {
+      const post = pageEl.querySelector(".sina-creepy");
+      post?.classList.add("sina-active");
+    }, 2200);
+  }
+  if (url === URLS.oldHome || url.startsWith(URLS.oldHome)) {
+    pageEl.classList.add("archive-soft");
+  }
+  if (url === URLS.blogLinxia) fireArg("old-blog");
+  if (url === URLS.companySite) fireArg("company-site");
+  if (url === URLS.oldRoom407) fireArg("room407-record");
+  if (url === URLS.oldDiag) fireArg("engineering-mode");
+  if (
+    url === URLS.oldHome ||
+    url === URLS.old1218 ||
+    url === URLS.creepy404 ||
+    url.startsWith(URLS.creepy404 + "?")
+  ) {
+    fireArg("hidden-site", { url });
+  }
+}
+
 function renderPage(page) {
   const view = hostEl?.querySelector("#browser-view");
   if (!view) return;
@@ -118,6 +161,7 @@ function renderPage(page) {
       pageEl.classList.add("glitch-soft");
       setTimeout(() => pageEl.classList.remove("glitch-soft"), 2400);
     }
+    enhancePage(pageEl, url);
   }
 
   updateChrome();
@@ -148,7 +192,7 @@ function navigate(rawUrl, { push = true, delay = 360 } = {}) {
 
   loadingTimer = setTimeout(() => {
     if (token !== navToken) return;
-    const page = resolveWeb(url, { netDown: state.flags.netDown });
+    const page = resolveWeb(url, { netDown: isOffline() });
     loadingTimer = null;
 
     if (push) {
@@ -189,7 +233,7 @@ function goBack() {
   if (hIndex <= 0) return;
   hIndex -= 1;
   const item = history[hIndex];
-  current = item.url ? resolveWeb(item.url, { netDown: state.flags.netDown }) : null;
+  current = item.url ? resolveWeb(item.url, { netDown: isOffline() }) : null;
   renderPage(current);
 }
 
@@ -197,7 +241,7 @@ function goForward() {
   if (hIndex >= history.length - 1) return;
   hIndex += 1;
   const item = history[hIndex];
-  current = item.url ? resolveWeb(item.url, { netDown: state.flags.netDown }) : null;
+  current = item.url ? resolveWeb(item.url, { netDown: isOffline() }) : null;
   renderPage(current);
 }
 

@@ -1,6 +1,7 @@
 import { state, subscribe } from "../core/store.js";
 import { back as routerBack, openApp } from "../core/router.js";
 import { CONTACTS, CALL_SCRIPTS } from "../data/story.js";
+import { URLS } from "../data/site.js";
 import { startOutgoingCall, isCallActive } from "../ui/call.js";
 import { icon } from "../ui/icons.js";
 import { formatClock, escapeHTML } from "../core/util.js";
@@ -187,12 +188,12 @@ function logsHTML() {
 function contactsHTML() {
   return `<div class="contacts">
     ${CONTACTS.map((c) => {
-      return `<div class="contact-row" data-contact="${c.id}">
+      return `<div class="contact-row${c.ghost ? " ghost" : ""}" data-contact="${c.id}">
         <span class="contact-avatar" style="--c1:${c.color};--c2:${shade(c.color)}">${escapeHTML(
         c.avatar
       )}</span>
         <span class="contact-main">
-          <span class="contact-name">${escapeHTML(c.name)}</span>
+          <span class="contact-name">${escapeHTML(c.name)}${c.ghost ? '<span class="ghost-tag">已停用</span>' : ""}</span>
           <span class="contact-sub">${escapeHTML(c.phone)} · ${escapeHTML(c.note)}</span>
         </span>
         <button class="log-call-btn" data-call-contact="${c.id}" aria-label="拨打">${icon("phone")}</button>
@@ -218,6 +219,7 @@ function contactDetailHTML() {
       <div style="font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums;">${escapeHTML(
         c.phone
       )}</div>
+      ${c.ghost ? `<div class="ghost-note">该号码自 2015-12-19 起停止使用。<br>最后活跃：2015-12-18 23:06</div>` : ""}
     </div>
     <div style="display:flex;justify-content:center;gap:26px;padding:8px 20px 26px;">
       <button class="call-action-btn" data-call-contact="${c.id}" style="display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;color:#5d636d;">
@@ -300,8 +302,24 @@ function backspace() {
   updateDisplayOnly();
 }
 
+const SPECIAL_NUMBERS = {
+  "20151218": { url: URLS.oldRoom407, hint: "正在接入校内分机…" },
+  "*#*#407#*#*": { url: URLS.oldDiag, hint: "正在进入工程模式…" },
+  "407407": { url: URLS.creepy404, hint: "正在转接…" },
+  "051688074000": { url: URLS.oldHome, hint: "正在转接总机…" }
+};
+
 function placeCall() {
   if (!dialNumber) return;
+  const special = SPECIAL_NUMBERS[dialNumber.trim()];
+  if (special) {
+    const target = special;
+    toast(target.hint, 900);
+    setTimeout(() => openApp("browser", { url: target.url }), 900);
+    dialNumber = "";
+    renderBody();
+    return;
+  }
   const matched = matchContact(dialNumber);
   callContact(matched, matched?.name || "未知号码", dialNumber);
 }

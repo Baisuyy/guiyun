@@ -14,7 +14,10 @@ let knocked = new Set();
 
 function available() {
   return RECORDINGS.filter(
-    (r) => !r.lockedUntil || (r.lockedUntil === "mail" && state.flags.readEmail)
+    (r) =>
+      !r.lockedUntil ||
+      (r.lockedUntil === "mail" && state.flags.readEmail) ||
+      (r.lockedUntil === "chapter2" && state.flags.chapter2)
   );
 }
 
@@ -70,6 +73,10 @@ function openPlayer(id) {
   const rec = findRecording(id);
   if (!rec) return;
   if (rec.lockedUntil === "mail" && !state.flags.readEmail) {
+    toast("文件不可用");
+    return;
+  }
+  if (rec.lockedUntil === "chapter2" && !state.flags.chapter2) {
     toast("文件不可用");
     return;
   }

@@ -32,6 +32,8 @@ const realInfo = (() => {
     ip: "获取中…",
     battery: null,
     charging: null,
+    geo: "unknown",
+    coords: null,
     loaded: false
   };
 })();
@@ -240,6 +242,13 @@ function mainView() {
         color: "green",
         name: "网络信息",
         value: realInfo.ip
+      })}
+      ${row({
+        act: "permissions",
+        iconName: "shield",
+        color: "blue",
+        name: "应用权限",
+        value: realInfo.geo === "granted" ? "网络 / 位置" : "网络"
       })}
       ${row({
         act: "about",
@@ -457,6 +466,64 @@ function networkView() {
   </div>`;
 }
 
+function permissionsView() {
+  const geoLabel =
+    realInfo.geo === "granted"
+      ? "已允许"
+      : realInfo.geo === "denied"
+        ? "已拒绝"
+        : "未请求";
+  const coords = realInfo.coords
+    ? `<div class="settings-note">当前位置：${escapeHTML(realInfo.coords.lat)}, ${escapeHTML(
+        realInfo.coords.lon
+      )}　精度 ±${realInfo.coords.acc}m</div>`
+    : "";
+
+  return `${header("应用权限", true)}
+  <div class="app-body">
+    <div class="settings-group" style="margin-top:14px;">
+      ${row({ iconName: "globe", color: "green", name: "网络访问", value: "已允许" })}
+      ${row({ iconName: "lock", color: "blue", name: "存储与本地数据", value: "已允许" })}
+      ${row({
+        act: "requestLocation",
+        iconName: "shield",
+        color: "blue",
+        name: "位置信息",
+        value: geoLabel
+      })}
+      ${row({ iconName: "volume", color: "orange", name: "振动与通知", value: "已允许" })}
+    </div>
+    ${coords}
+    <div class="settings-note">权限由 Android 系统管理。定位仅用于显示当前位置，不会上传到服务器。</div>
+  </div>`;
+}
+
+function requestLocation() {
+  if (!navigator.geolocation) {
+    toast("当前设备不支持定位");
+    return;
+  }
+  toast("正在请求定位权限…", 1200);
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      realInfo.geo = "granted";
+      realInfo.coords = {
+        lat: pos.coords.latitude.toFixed(4),
+        lon: pos.coords.longitude.toFixed(4),
+        acc: Math.round(pos.coords.accuracy)
+      };
+      if (view === "permissions") render();
+      toast("定位成功");
+    },
+    (err) => {
+      realInfo.geo = err.code === 1 ? "denied" : "error";
+      if (view === "permissions") render();
+      toast(err.code === 1 ? "定位权限被拒绝" : "定位失败");
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+  );
+}
+
 function render() {
   if (!hostEl) return;
   let body = "";
@@ -464,6 +531,7 @@ function render() {
   else if (view === "storage") body = storageView();
   else if (view === "about") body = aboutView();
   else if (view === "network") body = networkView();
+  else if (view === "permissions") body = permissionsView();
   else body = mainView();
 
   hostEl.innerHTML = `<div class="app settings-app">${body}</div>`;
@@ -495,6 +563,15 @@ function onAct(act) {
     view = "network";
     render();
     loadRealInfo();
+    return;
+  }
+  if (act === "permissions") {
+    view = "permissions";
+    render();
+    return;
+  }
+  if (act === "requestLocation") {
+    requestLocation();
     return;
   }
   if (act === "refreshIp") {

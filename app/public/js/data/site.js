@@ -13,6 +13,13 @@ export const URLS = {
   gymNews: "https://www.wszx.edu.cn/news/2015-12-17.html",
   safetyNotice: "https://www.wszx.edu.cn/notice/2025-11-20.html",
   closureNotice: "https://www.wszx.edu.cn/notice/2025-11-24.html",
+  oldHome: "https://www.wszx.edu.cn/old/2015/",
+  old1218: "https://www.wszx.edu.cn/old/2015/news/2015-12-18.html",
+  oldRoom407: "https://www.wszx.edu.cn/old/2015/room407.html",
+  oldDiag: "https://www.wszx.edu.cn/old/2015/diag.html",
+  blogLinxia: "https://blog.sina.com.cn/linxia2015",
+  companySite: "https://www.wanshoujg.com/",
+  creepy404: "https://www.wszx.edu.cn/404/404/404.html",
   forumHome: "https://bbs.wszx.edu.cn/",
   forum407: "https://bbs.wszx.edu.cn/archiver/tid-20151218.html",
   forumSwap: "https://bbs.wszx.edu.cn/thread-20160826.html",
@@ -384,6 +391,24 @@ const SEARCH_INDEX = [
     url: URLS.schoolAbout,
     date: "2025-09-01",
     text: "学校建有3号、4号两栋学生宿舍楼，住宿床位1248个。学生宿舍实行封闭式管理。"
+  },
+  {
+    title: "万寿区实验中学（2015年旧版）",
+    url: URLS.oldHome,
+    date: "2015-12-18",
+    text: "旧版网站存档。校园新闻、通知公告、宿舍住宿记录。部分页面已停止更新。"
+  },
+  {
+    title: "林夏的博客 - 新浪博客",
+    url: URLS.blogLinxia,
+    date: "2015-12-19",
+    text: "个人博客。最后更新于 2015-12-19 00:12。"
+  },
+  {
+    title: "万寿建工集团有限公司",
+    url: URLS.companySite,
+    date: "2017-11-02",
+    text: "房屋建筑工程施工总承包。法定代表人钱德海。公司已于 2017 年注销。"
   }
 ];
 
@@ -631,8 +656,8 @@ export const forumThread407 = () =>
       <div class="forum-thread-meta">
         <span>楼主：夜班老张</span>
         <span>2015-12-19 09:12</span>
-        <span>查看：1687</span>
-        <span>回复：13</span>
+        <span>查看：1749</span>
+        <span>回复：15</span>
       </div>
       <div class="forum-actions">
         <span class="forum-btn disabled">回复</span>
@@ -779,6 +804,28 @@ export const forumThread407 = () =>
       )}写的就是体育馆钢筋的事。</p>
         <p>作者IP属地显示在万寿区。昨天还在更新。</p>
         <p>你们自己去看吧。别在帖子里提名字。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "14#",
+      time: "2025-11-21 01:06",
+      content: `<p>我2019年也住过407，四号床。</p>
+        <p>那张床板背面全是圆规划的字，一层盖一层，最上面一行是新的：</p>
+        <p>“这次轮到你了。”</p>
+        <p>我第二天就申请换寝室了。宿管没问原因，直接给我换了。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "15#",
+      time: "2025-11-21 01:11",
+      content: `<p>别问了。楼主已经不在了。</p>
+        <p>这个帖子每隔几年就会多一层。你们看看发帖时间。</p>`
     })}
     <div class="forum-result-note">本帖由「万寿树下」存档计划于 2024-03-11 抓取。部分图片已失效，回复功能已关闭。</div>`
   );
@@ -1169,6 +1216,27 @@ const WANSO_INDEX = [
     source: "bbs.wszx.edu.cn",
     text: "3号楼4层，晚上总有人在走廊里走来走去。原帖已并入存档。",
     tags: ["3号楼", "4层", "宿舍", "怪谈", "走廊"]
+  },
+  {
+    title: "万寿区实验中学（2015年旧版存档）",
+    url: URLS.oldHome,
+    source: "www.wszx.edu.cn/old",
+    text: "2015 年旧版网站。最后更新：2015-12-18 23:58。",
+    tags: ["旧版", "存档", "2015", "万寿区实验中学", "林夏"]
+  },
+  {
+    title: "林夏的博客 - 新浪博客",
+    url: URLS.blogLinxia,
+    source: "blog.sina.com.cn",
+    text: "最后登录时间：2015-12-19 00:12。博客已停止更新。",
+    tags: ["林夏", "博客", "407", "体育馆", "钢筋"]
+  },
+  {
+    title: "万寿建工集团有限公司 - 企业信息",
+    url: URLS.companySite,
+    source: "www.wanshoujg.com",
+    text: "法定代表人钱德海。公司于 2017-11-02 注销。代表工程：万寿区实验中学体育馆加固。",
+    tags: ["万寿建工", "钱德海", "体育馆", "企业", "注销"]
   }
 ];
 
@@ -1458,6 +1526,193 @@ export const novelMissing = () =>
     `<div class="novel-gone-page"><h1>书籍不存在</h1><p>您访问的书籍可能已下架。</p><p>${link(URLS.novelHome, "返回《雾锁万寿》")}</p></div>`
   );
 
+// ---------------- 隐藏页 / 历史存档 ----------------
+
+const oldShell = (title, inner) => `<div class="web-page old-archive">
+  <div class="archive-banner">历史存档 · 本页内容停止更新于 2015-12-18 · 仅供内部查阅</div>
+  <header class="old-head">
+    <div class="old-emblem">万</div>
+    <div class="old-title"><h1>万寿区实验中学</h1><p>WANSHOU EXPERIMENTAL MIDDLE SCHOOL</p></div>
+    <div class="old-date">2015年12月18日 星期五</div>
+  </header>
+  <nav class="old-nav">
+    ${link(URLS.oldHome, "首页")}
+    ${link(URLS.oldHome, "学校概况")}
+    ${link(URLS.oldHome, "校园新闻")}
+    ${link(URLS.oldHome, "通知公告")}
+    ${link(URLS.forumHome, "旧版论坛")}
+  </nav>
+  <div class="old-inner">${inner}</div>
+  <footer class="old-foot">
+    <p>版权所有 © 万寿区实验中学　地址：万寿区文华路17号</p>
+    <p>本站为 2015 年旧版页面，部分链接已失效。</p>
+  </footer>
+</div>`;
+
+export const schoolOldHome = () =>
+  oldShell(
+    "",
+    `<div class="old-col-main">
+      <h2 class="old-h2">校园新闻</h2>
+      <div class="old-list">
+        <div class="old-row"><i></i>${link(URLS.old1218, "我校一名学生突发疾病，经抢救无效不幸离世")}<time>2015-12-18</time></div>
+        <div class="old-row"><i></i>${link(URLS.gymNews, "我校体育馆加固改造工程通过验收")}<time>2015-12-17</time></div>
+        <div class="old-row"><i></i>${link(URLS.fireNews, "我校开展冬季消防安全演练")}<time>2015-12-21</time></div>
+        <div class="old-row"><i></i>${link(URLS.swapNews, "关于学生宿舍楼功能调整的说明")}<time>2016-08-25</time></div>
+      </div>
+      <h2 class="old-h2">通知公告</h2>
+      <div class="old-list">
+        <div class="old-row"><i></i>${link(URLS.oldRoom407, "[内部] 3号楼学生宿舍住宿记录（2015学年）")}<time>2015-09-01</time></div>
+        <div class="old-row"><i></i>${link(URLS.oldDiag, "[系统] 工程模式设备诊断")}<time>2015-12-18</time></div>
+      </div>
+      <div class="old-panel old-panel-inline">
+        <h3>站内公告</h3>
+        <p>近期有人冒用学校名义在论坛发布不实信息，请广大师生不信谣、不传谣。</p>
+        <p class="old-panel-date">2015-12-19 08:40</p>
+      </div>
+    </div>
+    <aside class="old-col-side">
+      <div class="old-panel"><h3>友情链接</h3><p>万寿区教育局</p><p>万寿区住建局</p><p>${link(URLS.companySite, "万寿建工集团有限公司")}</p></div>
+      <div class="old-panel"><h3>站点信息</h3><p>访问量：12,074</p><p>最后更新：2015-12-18 23:58</p><p>维护：信息中心</p></div>
+    </aside>`
+  );
+
+export const schoolOld1218 = () =>
+  oldShell(
+    "",
+    `<div class="old-article">
+      <h2 class="old-article-title">关于我校学生林夏有关情况的说明</h2>
+      <div class="old-article-meta">来源：学校办公室　发布时间：2015-12-19 08:40　浏览：2,318</div>
+      <div class="old-article-body">
+        <p>2015年12月18日晚，我校高二（7）班学生林夏在寝室突发疾病，经送医抢救无效不幸离世。学校对此深感痛心，已成立工作组做好家属安抚和善后工作。</p>
+        <p>经初步了解，该生近期<span class="redacted">与同班同学存在矛盾</span>，情绪波动较大。学校已安排心理教师对同寝室学生进行疏导。</p>
+        <p>请广大师生尊重逝者及家属，不信谣、不传谣。对散布不实信息、扰乱学校秩序者，学校将保留追究法律责任的权利。</p>
+        <p class="old-article-sign">万寿区实验中学　2015年12月19日</p>
+        <p class="old-deleted">［该页面已于 2015-12-19 11:02 删除，本页为缓存快照］</p>
+        <p class="old-whisper">她不是病死的。</p>
+      </div>
+    </div>`
+  );
+
+export const linxiaBlog = () =>
+  `<div class="web-page sina-blog">
+    <div class="sina-top"><span>新浪博客</span><span>博客首页　个人中心　帮助</span></div>
+    <div class="sina-head">
+      <div class="sina-avatar">夏</div>
+      <div class="sina-id">
+        <h1>林夏的博客</h1>
+        <p>http://blog.sina.com.cn/linxia2015</p>
+        <p class="sina-stat">访问：47　关注：3　积分：112　等级：1</p>
+      </div>
+    </div>
+    <div class="sina-body">
+      <article class="sina-post">
+        <h2>舅舅说钢筋不对</h2>
+        <div class="sina-meta">2015-12-15 22:41　分类：没有分类</div>
+        <p>今天去体育馆西侧，工人正在拆脚手架。图纸上写的是 HRB400，现场用的却是普通圆钢，直径也小了一圈。</p>
+        <p>我把照片发给舅舅。他做了十几年监理，只回我一句：这不是加固，这是糊弄。</p>
+        <p>286 万。钱到底花在哪了。</p>
+      </article>
+      <article class="sina-post">
+        <h2>如果我明天没更新</h2>
+        <div class="sina-meta">2015-12-17 23:58　分类：没有分类</div>
+        <p>验收单我复印了三份。一份塞在 407 的床板下面，一份放在体育馆西侧器材室第三个柜子，还有一份寄给了一个我没见过的人。</p>
+        <p>不要相信验收单。上面的日期是后填的。</p>
+        <p>如果我明天没更新，别来找我。也别住四号床。</p>
+        <p class="sina-typing">门把手在动。</p>
+      </article>
+      <article class="sina-post sina-creepy">
+        <h2>我回来了</h2>
+        <div class="sina-meta">2015-12-19 00:12　分类：没有分类</div>
+        <p>407 的灯还亮着。</p>
+        <p>四号床有人。</p>
+      </article>
+      <div class="sina-comments">
+        <h3>评论（2）</h3>
+        <div class="sina-comment"><b>赵敏</b><span>2015-12-19 00:31</span><p>你不是已经……</p></div>
+        <div class="sina-comment"><b>匿名</b><span>2015-12-19 06:40</span><p>博主最后登录时间：2015-12-19 00:12</p></div>
+      </div>
+    </div>
+    <div class="sina-foot">新浪公司 版权所有</div>
+  </div>`;
+
+export const wanshouCompany = () =>
+  `<div class="web-page company-page">
+    <div class="company-top"><span>万寿建工集团有限公司</span><span class="company-stop">网站已停止维护</span></div>
+    <div class="company-body">
+      <h1>万寿建工</h1>
+      <p class="company-tag">房屋建筑工程施工总承包 · 市政公用工程施工总承包</p>
+      <div class="company-info">
+        <p><span>法定代表人</span><b>钱德海</b></p>
+        <p><span>注册资本</span><b>800 万元</b></p>
+        <p><span>成立日期</span><b>2009-04-16</b></p>
+        <p><span>登记状态</span><b class="company-dead">注销（2017-11-02）</b></p>
+      </div>
+      <h2>代表工程</h2>
+      <div class="company-project">
+        <img src="./assets/doc-acceptance.svg" alt="">
+        <div>
+          <b>万寿区实验中学体育馆加固改造工程</b>
+          <p>2015年7月—12月　合同金额 286 万元</p>
+          <p>项目负责人：钱德海　验收：2015-12-17</p>
+        </div>
+      </div>
+      <p class="company-note">本站建于 2011 年，2017 年后未再更新。部分页面无法访问。</p>
+    </div>
+  </div>`;
+
+export const creepy404 = () =>
+  `<div class="web-page creepy-page">
+    <div class="creepy-404">404</div>
+    <p class="creepy-text" id="creepy-text">你要找的页面不存在。</p>
+    <p class="creepy-sub">${link(URLS.oldHome, "返回旧版首页")}</p>
+    <p class="creepy-hidden">但你要找的人在这里。</p>
+    <p class="creepy-tiny">${link(URLS.creepy404, "刷新")}　${link(URLS.creepy404 + "?again=1", "重试")}</p>
+  </div>`;
+
+export const room407Records = () =>
+  `<div class="web-page records-page">
+    <div class="records-top"><span>万寿区实验中学 · 宿舍管理系统（旧版）</span><span class="records-intranet">内网访问</span></div>
+    <div class="records-body">
+      <h1>3号楼 407 住宿记录</h1>
+      <h2>2015 学年</h2>
+      <table>
+        <thead><tr><th>床位</th><th>姓名</th><th>班级</th><th>入住</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>1号</td><td>林夏</td><td>高二（7）班</td><td>2015-09-01</td><td>2015-12-19 退宿</td></tr>
+          <tr><td>2号</td><td>赵敏</td><td>高二（7）班</td><td>2015-09-01</td><td>2016-06-30 毕业</td></tr>
+          <tr><td>3号</td><td>孙晓</td><td>高二（7）班</td><td>2015-09-01</td><td>2016-06-30 毕业</td></tr>
+          <tr><td>4号</td><td>—</td><td>—</td><td>—</td><td class="records-mark">未分配</td></tr>
+        </tbody>
+      </table>
+      <h2>2025 学年</h2>
+      <table>
+        <thead><tr><th>床位</th><th>姓名</th><th>班级</th><th>入住</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>2号</td><td>陈默</td><td>高二（3）班</td><td>2025-09-01</td><td>—</td></tr>
+          <tr><td>4号</td><td>周予安</td><td>高二（5）班</td><td>2025-09-01</td><td class="records-mark">总务处单独调整</td></tr>
+        </tbody>
+      </table>
+      <div class="records-note">备注：407 四号床自 2015-12-19 起标记为“未分配”。2025-08-30 由总务处单独调整分配，操作员：钱德海。</div>
+      <div class="records-warn">您的访问已被记录。</div>
+    </div>
+  </div>`;
+
+export const oldDiag = () =>
+  `<div class="web-page diag-page">
+    <div class="diag-head">工程模式 · 设备诊断</div>
+    <div class="diag-body">
+      <div class="diag-row"><span>设备型号</span><b>WanPhone X7</b></div>
+      <div class="diag-row"><span>基带版本</span><b>W7A2-2511-0407</b></div>
+      <div class="diag-row"><span>IMEI</span><b>已隐藏</b></div>
+      <div class="diag-row"><span>最近连接</span><b>3号楼4层 407室 微蜂窝</b></div>
+      <div class="diag-row"><span>连接时间</span><b>2015-12-18 23:06</b></div>
+      <div class="diag-row"><span>信号强度</span><b>— 87 dBm</b></div>
+      <div class="diag-warn">该记录不属于当前设备。<br>请立即停止操作。</div>
+      <p class="diag-back">${link(URLS.oldHome, "返回")}</p>
+    </div>
+  </div>`;
+
 // ---------------- router ----------------
 
 export function normalizeUrl(raw) {
@@ -1537,6 +1792,21 @@ export function resolveWeb(rawUrl, state = {}) {
     } else if (path === "/notice/2025-11-20.html") {
       page = officialSafetyNotice();
       title = "关于开展2025年冬季校园安全隐患排查的通知";
+    } else if (path === "/old/2015/" || path === "/old/2015" || path === "/old/2015/index.html") {
+      page = schoolOldHome();
+      title = "万寿区实验中学（2015年旧版）";
+    } else if (path === "/old/2015/news/2015-12-18.html") {
+      page = schoolOld1218();
+      title = "关于我校学生林夏有关情况的说明";
+    } else if (path === "/old/2015/room407.html") {
+      page = room407Records();
+      title = "3号楼407住宿记录（旧版）";
+    } else if (path === "/old/2015/diag.html") {
+      page = oldDiag();
+      title = "工程模式 · 设备诊断";
+    } else if (path === "/404/404/404.html") {
+      page = creepy404();
+      title = "404";
     } else if (path === "/about/history.html") {
       page = officialHistory();
       title = "校史沿革";
@@ -1616,6 +1886,22 @@ export function resolveWeb(rawUrl, state = {}) {
     if (page) {
       return { url, title, kind: "forum", html: page };
     }
+  }
+
+  if (host === "blog.sina.com.cn" || host === "www.blog.sina.com.cn") {
+    if (path === "/linxia2015" || path === "/linxia2015/" || path === "/" || path === "") {
+      return { url, title: "林夏的博客", kind: "blog", html: linxiaBlog() };
+    }
+    return {
+      url,
+      title: "博客不存在",
+      kind: "error",
+      html: webError(host, "ERR_BLOG_NOT_FOUND")
+    };
+  }
+
+  if (host === "www.wanshoujg.com" || host === "wanshoujg.com") {
+    return { url, title: "万寿建工集团有限公司", kind: "company", html: wanshouCompany() };
   }
 
   return {

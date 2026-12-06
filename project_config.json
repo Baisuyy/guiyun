@@ -26,14 +26,23 @@
   "nativeSimpleProtectionEnabled": false,
   "nativeModuleLanguage": "C",
   "startupPerformanceMode": "BALANCED",
-  "selectedPermissions": [],
+  "selectedPermissions": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_WIFI_STATE",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.VIBRATE",
+    "android.permission.WAKE_LOCK",
+    "android.permission.CAMERA"
+  ],
   "createTime": 1796535046731,
   "lastModified": 1796535048987,
   "webviewSettings": {
     "enableJavaScript": true,
     "enableDomStorage": true,
     "enableDatabase": false,
-    "enableGeolocation": false,
+    "enableGeolocation": true,
     "enableCache": true,
     "enableCookies": true,
     "enableMixedContent": false,
@@ -92,7 +101,7 @@
     "enforceHttpsForRemote": true,
     "blockIntentScheme": true,
     "blockExternalDownloads": false,
-    "disableGeolocation": true,
+    "disableGeolocation": false,
     "blockMixedContent": true
   },
   "signature": {

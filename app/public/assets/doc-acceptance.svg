@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1240" viewBox="0 0 900 1240">
+  <defs>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="grain">
+        <feFuncA type="linear" slope="0.10"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="grain" mode="multiply"/>
+    </filter>
+    <radialGradient id="stain" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9a7448" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#9a7448" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#9a7448" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e9e2d2"/>
+      <stop offset="100%" stop-color="#d9d0bc"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1240" fill="#1b1a19"/>
+  <g transform="rotate(-0.7 450 620)">
+    <rect x="42" y="24" width="816" height="1192" fill="url(#fade)" filter="url(#paper)"/>
+    <rect x="42" y="24" width="816" height="1192" fill="none" stroke="#b7ad98" stroke-width="1.5"/>
+    <ellipse cx="690" cy="250" rx="120" ry="86" fill="url(#stain)"/>
+    <ellipse cx="250" cy="1010" rx="160" ry="110" fill="url(#stain)" opacity="0.7"/>
+    <text x="450" y="92" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="30" fill="#2a2622" letter-spacing="6">万寿区实验中学校舍加固工程</text>
+    <text x="450" y="136" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="26" fill="#2a2622" letter-spacing="8">竣 工 验 收 记 录</text>
+    <line x1="80" y1="160" x2="820" y2="160" stroke="#5d5548" stroke-width="1.4"/>
+    <text x="86" y="196" font-family="SimSun, serif" font-size="17" fill="#3b352e">工程名称：体育馆西侧看台加固改造</text>
+    <text x="560" y="196" font-family="SimSun, serif" font-size="17" fill="#3b352e">编号：WS-2015-1217</text>
+    <text x="86" y="228" font-family="SimSun, serif" font-size="17" fill="#3b352e">建设单位：万寿区实验中学</text>
+    <text x="560" y="228" font-family="SimSun, serif" font-size="17" fill="#3b352e">施工单位：万寿建工集团有限公司</text>
+
+    <g font-family="SimSun, serif" font-size="16" fill="#3b352e">
+      <rect x="80" y="252" width="740" height="34" fill="none" stroke="#6b6254"/>
+      <rect x="80" y="286" width="740" height="34" fill="none" stroke="#6b6254"/>
+      <rect x="80" y="320" width="740" height="34" fill="none" stroke="#6b6254"/>
+      <rect x="80" y="354" width="740" height="34" fill="none" stroke="#6b6254"/>
+      <rect x="80" y="388" width="740" height="34" fill="none" stroke="#6b6254"/>
+      <rect x="80" y="422" width="740" height="34" fill="none" stroke="#6b6254"/>
+      <line x1="260" y1="252" x2="260" y2="456" stroke="#6b6254"/>
+      <line x1="600" y1="252" x2="600" y2="456" stroke="#6b6254"/>
+      <text x="92" y="274">检查项目</text><text x="272" y="274">设计要求</text><text x="612" y="274">现场情况</text>
+      <text x="92" y="308">看台梁柱</text><text x="272" y="308">HRB400 螺纹钢</text><text x="612" y="308">符合</text>
+      <text x="92" y="342">屋面防水</text><text x="272" y="342">SBS 卷材</text><text x="612" y="342">符合</text>
+      <text x="92" y="376">消防通道</text><text x="272" y="376">净宽 1.2m</text><text x="612" y="376">符合</text>
+      <text x="92" y="410">钢筋直径</text><text x="272" y="410">Φ20</text><text x="612" y="410" fill="#7b2d24">现场复核</text>
+      <text x="92" y="444">资料完整性</text><text x="272" y="444">齐全</text><text x="612" y="444">基本齐全</text>
+    </g>
+
+    <text x="86" y="500" font-family="SimSun, serif" font-size="17" fill="#3b352e">验收结论：</text>
+    <text x="86" y="530" font-family="SimSun, serif" font-size="16" fill="#4a433a">经现场抽查，工程资料基本齐全，施工质量符合设计要求，同意通过验收。</text>
+    <text x="86" y="578" font-family="SimSun, serif" font-size="17" fill="#3b352e">存在问题：</text>
+    <text x="86" y="608" font-family="SimSun, serif" font-size="16" fill="#4a433a">西侧看台部分钢筋规格与图纸不一致，已要求施工单位说明。</text>
+    <text x="86" y="638" font-family="SimSun, serif" font-size="16" fill="#7b2d24">（该行文字有涂改痕迹，原件已归档）</text>
+
+    <text x="86" y="712" font-family="SimSun, serif" font-size="17" fill="#3b352e">验收单位（签字）：</text>
+    <text x="300" y="742" font-family="Kaiti SC, KaiTi, serif" font-size="22" fill="#2b2b4b">赵广利</text>
+    <text x="86" y="782" font-family="SimSun, serif" font-size="16" fill="#3b352e">施工单位（签字）：</text>
+    <text x="300" y="812" font-family="Kaiti SC, KaiTi, serif" font-size="22" fill="#2b2b4b">钱德海</text>
+    <text x="86" y="852" font-family="SimSun, serif" font-size="16" fill="#3b352e">监理单位（签字）：</text>
+    <text x="600" y="742" font-family="SimSun, serif" font-size="16" fill="#3b352e">日期：2015 年 12 月 17 日</text>
+    <text x="600" y="812" font-family="SimSun, serif" font-size="16" fill="#3b352e">日期：2015 年 12 月 16 日</text>
+
+    <g transform="rotate(-8 690 930)" opacity="0.82">
+      <circle cx="690" cy="930" r="86" fill="none" stroke="#a33127" stroke-width="6"/>
+      <circle cx="690" cy="930" r="72" fill="none" stroke="#a33127" stroke-width="1.4"/>
+      <text x="690" y="912" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="15" fill="#a33127" letter-spacing="2">万寿区实验中学</text>
+      <text x="690" y="938" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="18" fill="#a33127" letter-spacing="3">总务处</text>
+      <text x="690" y="964" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="12" fill="#a33127">2015.12.17</text>
+    </g>
+
+    <text x="450" y="1150" text-anchor="middle" font-family="SimSun, serif" font-size="13" fill="#6f6659">本表一式三份　学校存档 / 施工单位 / 教育局备案</text>
+    <text x="806" y="1186" text-anchor="end" font-family="SimSun, serif" font-size="12" fill="#8a8173">扫描件 · 2015-12-17 16:20</text>
+  </g>
+</svg>

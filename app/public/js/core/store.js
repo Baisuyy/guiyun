@@ -168,10 +168,16 @@ export function pushMessage(threadId, message, { unread = false } = {}) {
   });
 }
 
+function mailTime(m) {
+  return m.timeFlag ? (state.flags[m.timeFlag] ?? Infinity) : m.time;
+}
+
 export function visibleMails(now = state.t) {
   return MAILS.filter(
-    (m) => m.time <= now && (!m.requiresFlag || state.flags[m.requiresFlag])
-  ).sort((a, b) => b.time - a.time);
+    (m) => mailTime(m) <= now && (!m.requiresFlag || state.flags[m.requiresFlag])
+  )
+    .map((m) => ({ ...m, time: mailTime(m) }))
+    .sort((a, b) => b.time - a.time);
 }
 
 export function mailUnreadCount(now = state.t) {

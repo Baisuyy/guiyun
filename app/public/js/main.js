@@ -2,6 +2,7 @@ import {
   state,
   subscribe,
   commit,
+  pushMessage,
   mailUnreadCount,
   msgUnreadCount,
   clearNotifications,
@@ -24,6 +25,7 @@ import {
   hideHeadsUp
 } from "./core/notify.js";
 import { startMidnightStory, resumeStoryOnBoot } from "./core/messageRunner.js";
+import { startIncomingCall } from "./ui/call.js";
 import { initAudio } from "./core/audio.js";
 import { icon, appIconHTML, APP_META, HOME_GRID, DOCK } from "./ui/icons.js";
 import { formatClock, formatDateCN } from "./core/util.js";
@@ -336,6 +338,157 @@ function fireChapterTwo() {
   });
 }
 
+function glitchScreen(ms = 900) {
+  const screen = $("screen");
+  if (!screen) return;
+  screen.classList.add("screen-glitch");
+  setTimeout(() => screen.classList.remove("screen-glitch"), ms);
+}
+
+function ghostMessage(text, delay = 0) {
+  setTimeout(() => {
+    pushMessage(
+      "ghost",
+      { id: `ghost-${Date.now()}`, from: "them", text, at: state.t },
+      { unread: true }
+    );
+    notify({
+      id: `ghost-msg-${Date.now()}`,
+      app: "messages",
+      appName: "信息",
+      title: "未知号码",
+      text,
+      target: { app: "messages", threadId: "ghost" },
+      vibratePattern: [40, 80, 40]
+    });
+  }, delay);
+}
+
+function fireAnonymousMail() {
+  commit((s) => {
+    s.flags.hiddenSite = true;
+    s.flags.anonMailAt = s.t;
+    s.flags.anonMailFired = true;
+  });
+  notify({
+    id: "mail-anon",
+    app: "mail",
+    appName: "邮件",
+    title: "（无发件人）",
+    text: "（无主题）",
+    target: { app: "mail", mailId: "anon" },
+    vibratePattern: [60, 120, 60]
+  });
+}
+
+function fireGhostCall() {
+  if (state.flags.ghostCall) return;
+  commit((s) => {
+    s.flags.ghostCall = true;
+  });
+  setTimeout(() => {
+    startIncomingCall(
+      {
+        id: "ghost",
+        name: "未知号码",
+        phone: "",
+        avatar: "?",
+        color: ["#2a2c33", "#14161a"]
+      },
+      {
+        lines: [
+          { at: 0, text: "（电流声）" },
+          { at: 2200, text: "你打开了那个页面。" },
+          { at: 5200, text: "四号床。别睡。" },
+          { at: 8000, text: "（通话中断）" }
+        ],
+        endAfter: 9400
+      },
+      {}
+    );
+  }, 2400);
+}
+
+function handleArgEvent(event) {
+  const detail = event.detail || {};
+  const type = detail.type;
+
+  if (type === "hidden-site") {
+    if (!state.flags.hiddenSite) {
+      fireAnonymousMail();
+      glitchScreen(1100);
+      ghostMessage("别回头。", 3200);
+    } else if (!state.flags.anonMailFired) {
+      fireAnonymousMail();
+    }
+    return;
+  }
+
+  if (type === "creepy-404") {
+    glitchScreen(1200);
+    fireGhostCall();
+    return;
+  }
+
+  if (type === "old-blog") {
+    if (!state.flags.oldBlog) {
+      commit((s) => {
+        s.flags.oldBlog = true;
+      });
+      ghostMessage("你把我的博客看完了。", 1600);
+    }
+    return;
+  }
+
+  if (type === "company-site") {
+    commit((s) => {
+      s.flags.companySite = true;
+    });
+    return;
+  }
+
+  if (type === "room407-record") {
+    if (!state.flags.room407Record) {
+      commit((s) => {
+        s.flags.room407Record = true;
+      });
+      notify({
+        id: "room407-visit",
+        app: "browser",
+        appName: "浏览器",
+        title: "访问记录",
+        text: "您的访问已被记录。",
+        target: { app: "browser", url: URLS.oldRoom407 },
+        vibratePattern: [30, 60, 30]
+      });
+    }
+    return;
+  }
+
+  if (type === "engineering-mode") {
+    glitchScreen(700);
+  }
+}
+
+function initArgEvents() {
+  window.addEventListener("arg-event", handleArgEvent);
+
+  window.addEventListener("online", () => {
+    if (!state.flags.offline) return;
+    commit((s) => {
+      s.flags.offline = false;
+    });
+    toast("网络已恢复");
+  });
+
+  window.addEventListener("offline", () => {
+    commit((s) => {
+      s.flags.offline = true;
+    });
+    toast("网络已断开");
+  });
+}
+
 function checkEvents() {
   if (state.t >= 22 * 60 && !state.fired.mail) fireMail();
   if (state.t >= 1440 && !state.fired.midnight) fireMidnight();
@@ -472,6 +625,7 @@ function boot() {
   bindNotificationList($("shade-notifications"));
   bindUI();
   bindKeyboard();
+  initArgEvents();
 
   document.body.dataset.scene = "lock";
   $("lock-screen").hidden = false;

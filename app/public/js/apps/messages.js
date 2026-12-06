@@ -42,11 +42,13 @@ function threadState(id) {
 }
 
 function sortedThreads() {
-  return THREADS.map((t) => ({
-    ...t,
-    items: threadState(t.id).items,
-    unread: threadState(t.id).unread || 0
-  })).sort((a, b) => lastAt(b) - lastAt(a));
+  return THREADS.filter((t) => !t.requiresFlag || state.flags[t.requiresFlag])
+    .map((t) => ({
+      ...t,
+      items: threadState(t.id).items,
+      unread: threadState(t.id).unread || 0
+    }))
+    .sort((a, b) => lastAt(b) - lastAt(a));
 }
 
 function lastAt(t) {

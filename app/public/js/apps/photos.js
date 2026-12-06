@@ -8,13 +8,14 @@ let unsub = null;
 let viewer = null;
 let lastSignature = "";
 
-const ORDER = ["dorm", "campus", "corridor", "seal"];
+const ORDER = ["dorm", "campus", "corridor", "seal", "acceptance"];
 
 function isUnlocked(photo) {
   if (!photo.lockedUntil) return true;
   if (photo.lockedUntil === "mail") return !!state.flags.readEmail;
   if (photo.lockedUntil === "msg") return !!state.photosUnlocked.dorm;
   if (photo.lockedUntil === "chapter2") return !!state.flags.chapter2;
+  if (photo.lockedUntil === "hiddenSite") return !!state.flags.hiddenSite;
   return true;
 }
 

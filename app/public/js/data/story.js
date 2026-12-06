@@ -152,6 +152,12 @@ https://bbs.wszx.edu.cn/archiver/tid-20151218.html
         photoId: "diary",
         name: "diary_03.jpg",
         meta: "JPG · 1.4 MB"
+      },
+      {
+        type: "audio",
+        recordingId: "rec2015b",
+        name: "REC_20151218_2312.m4a",
+        meta: "M4A · 0:32"
       }
     ],
     body: `你看到论坛里的帖子了吗。
@@ -165,10 +171,37 @@ https://www.wandianzw.com/book/40371/
 2015年12月17日的旧帖还留着：
 https://bbs.wszx.edu.cn/archiver/tid-20151217.html
 
+学校的旧版网站没有关干净：
+https://www.wszx.edu.cn/old/2015/
+
+她的博客还在。最后一条不是她发的：
+https://blog.sina.com.cn/linxia2015
+
 附件是我从她母亲那里翻拍的一页日记。
 别一个人去。
 
 ——一个还记得的人`
+  },
+  {
+    id: "anon",
+    fromName: "（无发件人）",
+    fromAddr: "postmaster@[127.0.0.1]",
+    timeFlag: "anonMailAt",
+    requiresFlag: "hiddenSite",
+    subject: "（无主题）",
+    snippet: "这封邮件没有正文。",
+    readDefault: false,
+    avatar: "？",
+    color: "#1d1f24",
+    anonymous: true,
+    body: `（这封邮件没有正文。）
+
+2015-12-18 23:06
+
+你打开了不该打开的东西。
+她已经不在407了。
+
+退信地址：postmaster@[127.0.0.1]`
   }
 ];
 
@@ -212,6 +245,15 @@ export const THREADS = [
         at: 18 * 60 + 3
       }
     ]
+  },
+  {
+    id: "ghost",
+    name: "未知号码",
+    subtitle: "无归属地",
+    avatar: "?",
+    color: "#22242a",
+    requiresFlag: "hiddenSite",
+    initial: []
   }
 ];
 
@@ -275,6 +317,35 @@ export const MIDNIGHT_SCRIPT = {
     { type: "them", text: "别回我", delay: 700 },
     { type: "them", text: "刚才那些不是我发的", delay: 3200 },
     { type: "them", text: "我手机一直放在桌上", delay: 3000 },
+    { type: "typing", duration: 6200 },
+    { type: "them", text: "别接电话", delay: 700 },
+    { type: "them", text: "等会儿不管谁打来，都别接", delay: 2600 },
+    { type: "them", text: "它刚才站在我床边", delay: 3200 },
+    { type: "them", text: "在数数", delay: 2600 },
+    { type: "them", text: "一，二，三", delay: 2400 },
+    { type: "them", text: "数到四的时候，上铺坐起来了", delay: 3400 },
+    {
+      type: "choice",
+      options: [
+        {
+          text: "你现在下床",
+          reply: "你现在下床",
+          response: "下不去。被子压着。"
+        },
+        {
+          text: "它在数你",
+          reply: "它在数你",
+          response: "……那第四个是谁。"
+        },
+        {
+          text: "别出声",
+          reply: "别出声",
+          response: "已经晚了。"
+        }
+      ]
+    },
+    { type: "them", text: "你床底下有东西", delay: 3400 },
+    { type: "them", text: "它在看你的照片", delay: 3000 },
     { type: "typing", duration: 5200 },
     { type: "them", text: "你手机在谁手里？", delay: 3200 },
     { type: "end", delay: 1400 }
@@ -313,6 +384,15 @@ export const CONTACTS = [
     avatar: "值",
     color: "#575f6d",
     note: "生活老师"
+  },
+  {
+    id: "linxia",
+    name: "林夏",
+    phone: "2015 1218",
+    avatar: "夏",
+    color: "#2a2b31",
+    note: "高二（7）班 · 2015",
+    ghost: true
   },
   {
     id: "emergency",
@@ -385,6 +465,17 @@ export const CALL_SCRIPTS = {
       { at: 5400, text: "您所在的位置信号不稳定，请换一个地方再拨。" }
     ],
     endAfter: 7600
+  },
+  linxia: {
+    connectAfter: 3200,
+    lines: [
+      { at: 0, text: "（拨号音）" },
+      { at: 1800, text: "（电话接通了，但没有人说话）" },
+      { at: 4200, text: "……" },
+      { at: 6200, text: "别住在四号床。" },
+      { at: 8200, text: "（忙音）" }
+    ],
+    endAfter: 9600
   }
 };
 
@@ -451,6 +542,16 @@ export const PHOTOS = [
     album: "邮件",
     lockedUntil: "chapter2",
     note: "旧校友发来的第二封邮件附件。日记本的一页，字迹很急，最后一行被水晕开了。"
+  },
+  {
+    id: "acceptance",
+    src: "./assets/doc-acceptance.svg",
+    title: "验收单_2015-12-17.jpg",
+    date: "2015年12月17日 16:20",
+    location: "体育馆加固工程 · 存档",
+    album: "邮件",
+    lockedUntil: "hiddenSite",
+    note: "旧站里翻到的验收单。钢筋一栏有被改过的痕迹，签名日期比验收会早一天。"
   }
 ];
 
@@ -490,6 +591,24 @@ export const RECORDINGS = [
       { at: 33, text: "[床板响]" },
       { at: 38, who: "林夏", text: "4号床不是没人吗？" },
       { at: 43, text: "[录音中断]" }
+    ]
+  },
+  {
+    id: "rec2015b",
+    title: "REC_20151218_2312",
+    date: "2015年12月18日 23:12",
+    duration: 32,
+    source: "邮件附件 · 旧校友",
+    lockedUntil: "chapter2",
+    note: "第二封邮件附件。文件备注：从旧手机云端备份恢复，音轨有剪辑痕迹。",
+    transcript: [
+      { at: 0, text: "[很轻的电流声]" },
+      { at: 4, who: "林夏", text: "赵敏，你听见了吗。" },
+      { at: 9, who: "赵敏", text: "外面有人在数数。" },
+      { at: 14, text: "一。二。三。" },
+      { at: 19, text: "[床板响]" },
+      { at: 24, who: "林夏", text: "四号床不是没人吗。" },
+      { at: 29, text: "[录音中断]" }
     ]
   }
 ];
