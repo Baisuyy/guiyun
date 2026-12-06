@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.wanshou.midnight'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.wanshou.midnight"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+// 把 app/public 同步进 APK 的 assets，保证网页资源与仓库保持同一份。
+def webSource = rootProject.file('../app/public')
+def webAssets = file('src/main/assets/public')
+
+tasks.register('syncWebAssets', Copy) {
+    doFirst {
+        if (!new File(webSource, 'index.html').exists()) {
+            throw new GradleException("Web entry not found: ${webSource}/index.html")
+        }
+    }
+    from(webSource)
+    into(webAssets)
+}
+
+preBuild.dependsOn syncWebAssets
