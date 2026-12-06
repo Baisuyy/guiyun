@@ -74,14 +74,11 @@ function shade(hex) {
 
 function attachmentHTML(att) {
   if (att.type === "photo") {
-    const photo = {
-      seal: "./assets/photo-seal.jpg"
-    }[att.photoId];
     return `<button class="attachment" data-attach-photo="${att.photoId}">
-      <span class="attachment-thumb">${photo ? `<img src="${photo}" alt="">` : ""}</span>
+      <span class="attachment-thumb photo">${icon("image")}</span>
       <span class="attachment-main">
         <span class="attachment-name">${escapeHTML(att.name)}</span>
-        <span class="attachment-meta">${escapeHTML(att.meta)}</span>
+        <span class="attachment-meta">${escapeHTML(att.meta)} · 点击在相册中查看</span>
       </span>
       <span class="attachment-arrow">›</span>
     </button>`;

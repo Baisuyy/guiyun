@@ -1,6 +1,5 @@
 import { state, commit, resetAll } from "../core/store.js";
 import { back as routerBack } from "../core/router.js";
-import { META } from "../data/story.js";
 import { icon } from "../ui/icons.js";
 import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
 import { confirmDialog } from "../ui/dialog.js";
@@ -9,6 +8,87 @@ import { playClick } from "../core/audio.js";
 
 let hostEl = null;
 let view = "main";
+
+const realInfo = (() => {
+  const ua = navigator.userAgent || "";
+  const android = ua.match(/Android\s+([\d.]+)/i)?.[1] || "";
+  let model =
+    ua.match(/Android\s+[\d.]+;\s*([^;)]+?)(?:\s+Build\/|\))/i)?.[1]?.trim() || "";
+  model = model.replace(/\s+wv$/i, "").trim();
+  if (!model || /^K$/i.test(model) || model.length > 32) model = "Android 设备";
+  const chrome = ua.match(/(?:Chrome|CriOS)\/([\d.]+)/i)?.[1] || "";
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  return {
+    ua,
+    android,
+    model,
+    chrome,
+    language: navigator.language || "zh-CN",
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "未知",
+    cores: navigator.hardwareConcurrency || null,
+    memory: navigator.deviceMemory || null,
+    online: navigator.onLine,
+    netType: connection?.effectiveType ? connection.effectiveType.toUpperCase() : "",
+    ip: "获取中…",
+    battery: null,
+    charging: null,
+    loaded: false
+  };
+})();
+
+let realLoading = false;
+
+function refreshRealInfo() {
+  if (view === "about" || view === "network") render();
+}
+
+async function loadRealInfo() {
+  if (realLoading) return;
+  realLoading = true;
+
+  if (navigator.getBattery) {
+    try {
+      const battery = await navigator.getBattery();
+      realInfo.battery = Math.round(battery.level * 100);
+      realInfo.charging = battery.charging;
+    } catch {
+      realInfo.battery = null;
+    }
+  }
+
+  if (!realInfo.loaded) {
+    const endpoints = [
+      ["https://ifconfig.me/all.json", (d) => d.ip_addr],
+      ["https://api.ipify.org?format=json", (d) => d.ip],
+      ["https://api64.ipify.org?format=json", (d) => d.ip],
+      ["https://ipapi.co/json/", (d) => d.ip],
+      ["https://api.myip.com", (d) => d.ip]
+    ];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      realInfo.ip = await Promise.any(
+        endpoints.map(async ([url, pick]) => {
+          const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+          if (!res.ok) throw new Error("bad status");
+          const data = await res.json();
+          const ip = pick(data);
+          if (!ip) throw new Error("no ip");
+          return ip;
+        })
+      );
+      realInfo.loaded = true;
+    } catch {
+      realInfo.ip = "获取失败，点此重试";
+      realInfo.loaded = false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  realLoading = false;
+  refreshRealInfo();
+}
 
 function sw(action, on) {
   return `<button class="switch${on ? " on" : ""}" data-toggle="${action}" role="switch" aria-checked="${on}"><span></span></button>`;
@@ -77,7 +157,7 @@ function mainView() {
         iconName: "data",
         color: "green",
         name: "移动网络",
-        value: "中国移动 · 5G"
+        value: realInfo.netType ? `中国移动 · ${realInfo.netType}` : "中国移动 · 5G"
       })}
     </div>
 
@@ -155,11 +235,18 @@ function mainView() {
         value: "已关闭"
       })}
       ${row({
+        act: "network",
+        iconName: "globe",
+        color: "green",
+        name: "网络信息",
+        value: realInfo.ip
+      })}
+      ${row({
         act: "about",
         iconName: "info",
         color: "gray",
         name: "关于手机",
-        value: META.device.model
+        value: realInfo.model
       })}
     </div>
 
@@ -173,7 +260,7 @@ function mainView() {
       })}
     </div>
 
-    <div class="settings-note">本机数据仅保存在设备本地。<br>系统版本 ${META.device.os} (${META.device.android})</div>
+    <div class="settings-note">本机数据仅保存在设备本地。<br>系统版本 WanOS 3.2 (Android ${escapeHTML(realInfo.android || "—")})</div>
   </div>`;
 }
 
@@ -244,30 +331,129 @@ function storageView() {
 }
 
 function aboutView() {
+  const dpr = window.devicePixelRatio || 1;
+  const resolution = `${Math.round(screen.width * dpr)} × ${Math.round(
+    screen.height * dpr
+  )} · ${dpr}x`;
+  const cores = realInfo.cores ? `${realInfo.cores} 核` : "—";
+  const memory = realInfo.memory ? `${realInfo.memory} GB` : "—";
+  const battery =
+    realInfo.battery == null
+      ? "—"
+      : `${realInfo.battery}%${realInfo.charging ? " · 充电中" : ""}`;
+
   return `${header("关于手机", true)}
   <div class="app-body">
     <div class="about-hero">
       <div class="about-icon">${icon("phone")}</div>
-      <h2>${META.device.model}</h2>
-      <p>WanOS ${META.device.os.replace("WanOS ", "")}</p>
+      <h2>${escapeHTML(realInfo.model)}</h2>
+      <p>Android ${escapeHTML(realInfo.android || "—")}${
+        realInfo.chrome ? ` · Chrome ${escapeHTML(realInfo.chrome)}` : ""
+      }</p>
     </div>
     <div class="settings-group">
       ${row({ act: "update", iconName: "refresh", color: "blue", name: "系统更新", value: "已是最新" })}
-      ${row({ act: "device", iconName: "info", color: "gray", name: "设备名称", value: "周予安的手机" })}
-      ${row({ act: "device", iconName: "storage", color: "gray", name: "运行内存", value: META.device.ram })}
-      ${row({ act: "device", iconName: "storage", color: "gray", name: "存储空间", value: META.device.storage })}
+      ${row({ act: "device", iconName: "info", color: "gray", name: "设备名称", value: escapeHTML(realInfo.model) })}
+      ${row({
+        act: "device",
+        iconName: "storage",
+        color: "gray",
+        name: "屏幕分辨率",
+        value: resolution
+      })}
+      ${row({ act: "device", iconName: "settings", color: "gray", name: "处理器", value: cores })}
+      ${row({ act: "device", iconName: "storage", color: "gray", name: "运行内存", value: memory })}
     </div>
     <div class="settings-group">
-      ${row({ act: "device", iconName: "shield", color: "green", name: "Android 版本", value: META.device.android })}
-      ${row({ act: "device", iconName: "settings", color: "gray", name: "系统版本", value: "3.2.0.20251121" })}
-      ${row({ act: "device", iconName: "info", color: "gray", name: "内核版本", value: "5.10.198-wan" })}
-      ${row({ act: "device", iconName: "info", color: "gray", name: "序列号", value: "W7A2-2511-0407" })}
+      ${row({
+        act: "device",
+        iconName: "shield",
+        color: "green",
+        name: "Android 版本",
+        value: escapeHTML(realInfo.android || "—")
+      })}
+      ${row({ act: "device", iconName: "settings", color: "gray", name: "系统版本", value: "WanOS 3.2" })}
+      ${row({ act: "device", iconName: "globe", color: "purple", name: "语言", value: escapeHTML(realInfo.language) })}
+      ${row({ act: "device", iconName: "clock", color: "blue", name: "时区", value: escapeHTML(realInfo.timezone) })}
+      ${row({ act: "network", iconName: "globe", color: "green", name: "公网 IP", value: escapeHTML(realInfo.ip) })}
+      ${row({ act: "device", iconName: "battery", color: "green", name: "系统电池", value: battery })}
     </div>
     <div class="about-legal">
-      本设备已启用安全启动。<br>
-      型号 ${META.device.model}　制造商：万寿电子<br>
+      以上信息读取自当前设备。<br>
+      ${realInfo.online ? "网络已连接" : "当前无网络连接"} · ${
+        realInfo.netType || "网络类型未知"
+      }<br>
+      摄影素材来自 Pexels，遵循 Pexels License。<br>
       © 2025 WanOS. 保留所有权利。
     </div>
+  </div>`;
+}
+
+function networkView() {
+  const now = new Date();
+  const time = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${String(
+    now.getHours()
+  ).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(
+    now.getSeconds()
+  ).padStart(2, "0")}`;
+
+  return `${header("网络信息", true)}
+  <div class="app-body">
+    <div class="settings-group" style="margin-top:14px;">
+      ${row({
+        act: "device",
+        iconName: "globe",
+        color: "green",
+        name: "连接状态",
+        value: realInfo.online ? "已连接" : "未连接"
+      })}
+      ${row({
+        act: "device",
+        iconName: "data",
+        color: "blue",
+        name: "网络类型",
+        value: realInfo.netType || (realInfo.online ? "WLAN" : "—")
+      })}
+      ${row({
+        act: "device",
+        iconName: "battery",
+        color: "gray",
+        name: "运营商",
+        value: "中国移动"
+      })}
+      ${row({
+        act: "refreshIp",
+        iconName: "shield",
+        color: "purple",
+        name: "公网 IP",
+        sub: "点击重新获取",
+        value: escapeHTML(realInfo.ip)
+      })}
+      ${row({
+        act: "device",
+        iconName: "clock",
+        color: "orange",
+        name: "设备时间",
+        value: time
+      })}
+      ${row({
+        act: "device",
+        iconName: "clock",
+        color: "blue",
+        name: "时区",
+        value: escapeHTML(realInfo.timezone)
+      })}
+    </div>
+    <div class="settings-group-title">本机标识</div>
+    <div class="settings-group">
+      <div class="setting-row network-ua-row">
+        <span class="setting-main">
+          <span class="setting-name">User Agent</span>
+          <span class="setting-sub network-ua">${escapeHTML(realInfo.ua)}</span>
+        </span>
+      </div>
+    </div>
+    <div class="settings-note">公网 IP 由网络服务实时获取，仅用于网络诊断。</div>
   </div>`;
 }
 
@@ -277,6 +463,7 @@ function render() {
   if (view === "wifi") body = wifiView();
   else if (view === "storage") body = storageView();
   else if (view === "about") body = aboutView();
+  else if (view === "network") body = networkView();
   else body = mainView();
 
   hostEl.innerHTML = `<div class="app settings-app">${body}</div>`;
@@ -301,6 +488,20 @@ function onAct(act) {
   if (act === "about") {
     view = "about";
     render();
+    loadRealInfo();
+    return;
+  }
+  if (act === "network") {
+    view = "network";
+    render();
+    loadRealInfo();
+    return;
+  }
+  if (act === "refreshIp") {
+    realInfo.loaded = false;
+    realInfo.ip = "获取中…";
+    render();
+    loadRealInfo();
     return;
   }
   if (act === "reset") {
@@ -389,6 +590,7 @@ export const settingsApp = {
     hostEl = host;
     view = params.view || "main";
     render();
+    loadRealInfo();
 
     const onClick = (e) => {
       const toggle = e.target.closest("[data-toggle]");

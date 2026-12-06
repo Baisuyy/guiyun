@@ -107,6 +107,19 @@ function renderPage(page) {
   if (!view) return;
   view.innerHTML = page ? page.html : newTabHTML();
   view.scrollTop = 0;
+
+  const pageEl = view.querySelector(".web-page");
+  const url = page?.url || "";
+  if (pageEl) {
+    if (/\/archiver\/tid-2015121[78]\.html/.test(url) || /news\/2015-12-/.test(url)) {
+      pageEl.classList.add("archive-soft");
+    }
+    if (/wandianzw\.com\/book\/40371\/(3|7)\.html/.test(url)) {
+      pageEl.classList.add("glitch-soft");
+      setTimeout(() => pageEl.classList.remove("glitch-soft"), 2400);
+    }
+  }
+
   updateChrome();
 }
 

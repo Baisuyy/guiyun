@@ -10,10 +10,16 @@ export const URLS = {
   schoolContact: "https://www.wszx.edu.cn/contact.html",
   swapNews: "https://www.wszx.edu.cn/news/2016-08-26.html",
   fireNews: "https://www.wszx.edu.cn/news/2015-12-21.html",
+  gymNews: "https://www.wszx.edu.cn/news/2015-12-17.html",
   safetyNotice: "https://www.wszx.edu.cn/notice/2025-11-20.html",
+  closureNotice: "https://www.wszx.edu.cn/notice/2025-11-24.html",
   forumHome: "https://bbs.wszx.edu.cn/",
   forum407: "https://bbs.wszx.edu.cn/archiver/tid-20151218.html",
   forumSwap: "https://bbs.wszx.edu.cn/thread-20160826.html",
+  forumGym: "https://bbs.wszx.edu.cn/archiver/tid-20151217.html",
+  forumNovel: "https://bbs.wszx.edu.cn/thread-20251119.html",
+  novelHome: "https://www.wandianzw.com/book/40371/",
+  novelChapter: (n) => `https://www.wandianzw.com/book/40371/${n}.html`,
   wanso: "https://m.wanso.com/s"
 };
 
@@ -96,7 +102,7 @@ ${quickLinks}
   <div class="off-panel-head"><h2>校史沿革</h2>${link(URLS.schoolHistory, "更多")}</div>
   <div class="off-history-list">
     <div class="off-history-item"><b>2016-08</b>　学校完成学生宿舍楼功能调整，3号楼与4号楼互换。</div>
-    <div class="off-history-item"><b>2015-12</b>　我校开展冬季消防安全演练。</div>
+    <div class="off-history-item"><b>2015-12</b>　体育馆加固改造工程通过验收；同月开展冬季消防安全演练。</div>
     <div class="off-history-item"><b>2012-09</b>　新教学楼投入使用。</div>
     <div class="off-history-item"><b>1958-09</b>　万寿区实验中学建校。</div>
   </div>
@@ -122,12 +128,14 @@ export const officialHome = () =>
           <div class="off-news-item">${link("https://www.wszx.edu.cn/news/2025-11-14.html", "高三年级召开期中总结会")}<time>2025-11-14</time></div>
           <div class="off-news-item">${link("https://www.wszx.edu.cn/news/2025-11-06.html", "我校开展实验室安全专项检查")}<time>2025-11-06</time></div>
           <div class="off-news-item">${link("https://www.wszx.edu.cn/news/2025-10-29.html", "家校共育：高一年级家长开放日")}<time>2025-10-29</time></div>
+          <div class="off-news-item">${link(URLS.gymNews, "我校体育馆加固改造工程通过验收")}<time>2015-12-17</time></div>
         </div>
       </section>
       <section class="off-panel">
         <div class="off-panel-head"><h2>通知公告</h2>${link(URLS.schoolNotice, "更多")}</div>
         <div class="off-notice-list">
           <div class="off-notice-item"><span class="notice-tag">最新</span>${link(URLS.safetyNotice, "关于开展2025年冬季校园安全隐患排查的通知")}<br><time style="font-family:var(--font-forum);font-size:9.5px;color:#aaa;">2025-11-20</time></div>
+          <div class="off-notice-item"><span class="notice-tag">后勤</span>${link(URLS.closureNotice, "关于3号楼四层临时封闭检修的通知")}<br><time style="font-family:var(--font-forum);font-size:9.5px;color:#aaa;">2025-11-24</time></div>
           <div class="off-notice-item"><span class="notice-tag">教务</span>${link("https://www.wszx.edu.cn/notice/2025-11-12.html", "2025—2026学年第一学期期中考试安排")}<br><time style="font-family:var(--font-forum);font-size:9.5px;color:#aaa;">2025-11-12</time></div>
           <div class="off-notice-item"><span class="notice-tag">历史</span>${link(URLS.swapNews, "关于学生宿舍楼功能调整的说明")}<br><time style="font-family:var(--font-forum);font-size:9.5px;color:#aaa;">2016-08-25</time></div>
         </div>
@@ -201,6 +209,32 @@ export const officialSafetyNotice = () =>
      <p>三、各班于11月24日前完成安全主题班会，并将记录交年级组存档。</p>
      <p>特此通知。</p>
      <p class="off-sign">万寿区实验中学　总务处<br>2025年11月20日</p>`
+  );
+
+export const officialGymNews = () =>
+  articleShell(
+    "news",
+    "我校体育馆加固改造工程通过验收",
+    "来源：总务处　发布时间：2015-12-17　浏览：892",
+    `<p class="off-lead">12月17日下午，区教育局、区住建局联合验收组对我校体育馆加固改造工程进行竣工验收。学校分管副校长赵广利、总务处主任钱德海及施工、监理单位代表参加验收。</p>
+     <p>体育馆建于1994年，西侧看台及屋面结构存在老化问题。本次加固工程于2015年7月开工，总投资286万元，主要施工内容包括看台梁柱加固、屋面防水及消防设施更新。施工单位为万寿建工集团有限公司。</p>
+     <p>验收组听取了建设、施工、监理三方汇报，查阅了工程资料，并到现场抽查了梁柱截面与消防通道。验收组认为，工程资料基本齐全，施工质量符合设计要求，同意通过验收。</p>
+     <p>赵广利副校长表示，学校将以此为契机，进一步加强校舍安全管理，为师生提供更加安全的学习生活环境。</p>
+     <p class="off-sign">万寿区实验中学　总务处<br>2015年12月17日</p>
+     <p style="margin-top:22px;font-family:var(--font-forum);font-size:11px;color:#999;text-indent:0;">相关阅读：${link(URLS.forumGym, "校园论坛：体育馆西侧为什么封了（存档）")}</p>`
+  );
+
+export const officialClosureNotice = () =>
+  articleShell(
+    "notice",
+    "关于3号楼四层临时封闭检修的通知",
+    "来源：总务处　发布时间：2025-11-24　浏览：41",
+    `<p>3号楼住宿学生：</p>
+     <p>因3号楼四层供电线路及给排水管道老化，学校定于11月24日至12月5日对407—412寝室及四层走廊进行封闭检修。检修期间，该区域停止供水供电。</p>
+     <p>原住407—412寝室的学生，请于11月23日18:00前将个人物品搬至3号楼二层临时寝室，具体床位由生活老师统一安排。</p>
+     <p>检修期间，四层西侧安全出口临时封闭，请勿进入施工区域。给您带来的不便，敬请谅解。</p>
+     <p class="off-sign">万寿区实验中学　总务处<br>2025年11月24日</p>
+     <p style="margin-top:22px;font-family:var(--font-forum);font-size:11px;color:#999;text-indent:0;">注：本通知已于11月22日提前张贴于3号楼一层公告栏。</p>`
   );
 
 export const officialHistory = () =>
@@ -282,6 +316,7 @@ export const officialNewsList = () =>
         <div class="off-news-item">${link("https://www.wszx.edu.cn/news/2025-11-06.html", "我校开展实验室安全专项检查")}<time>2025-11-06</time></div>
         <div class="off-news-item">${link("https://www.wszx.edu.cn/news/2025-10-29.html", "家校共育：高一年级家长开放日")}<time>2025-10-29</time></div>
         <div class="off-news-item">${link("https://www.wszx.edu.cn/news/2025-10-16.html", "我校学生在省中学生作文大赛中获奖")}<time>2025-10-16</time></div>
+        <div class="off-news-item">${link(URLS.gymNews, "我校体育馆加固改造工程通过验收")}<time>2015-12-17</time></div>
         <div class="off-news-item">${link(URLS.fireNews, "我校开展冬季消防安全演练")}<time>2015-12-21</time></div>
       </div>
     </div>
@@ -298,6 +333,7 @@ export const officialNoticeList = () =>
       <div class="off-panel-head"><h2>通知公告</h2><span style="font-family:var(--font-forum);font-size:10px;color:#aaa;">共 84 条</span></div>
       <div class="off-news-list">
         <div class="off-news-item">${link(URLS.safetyNotice, "关于开展2025年冬季校园安全隐患排查的通知")}<time>2025-11-20</time></div>
+        <div class="off-news-item">${link(URLS.closureNotice, "关于3号楼四层临时封闭检修的通知")}<time>2025-11-24</time></div>
         <div class="off-news-item">${link("https://www.wszx.edu.cn/notice/2025-11-12.html", "2025—2026学年第一学期期中考试安排")}<time>2025-11-12</time></div>
         <div class="off-news-item">${link("https://www.wszx.edu.cn/notice/2025-10-28.html", "关于校园卡系统升级的通知")}<time>2025-10-28</time></div>
         <div class="off-news-item">${link(URLS.swapNews, "关于学生宿舍楼功能调整的说明")}<time>2016-08-25</time></div>
@@ -307,6 +343,18 @@ export const officialNoticeList = () =>
   );
 
 const SEARCH_INDEX = [
+  {
+    title: "我校体育馆加固改造工程通过验收",
+    url: URLS.gymNews,
+    date: "2015-12-17",
+    text: "体育馆加固工程总投资286万元，施工单位为万寿建工集团有限公司。验收组由区教育局、区住建局组成。"
+  },
+  {
+    title: "关于3号楼四层临时封闭检修的通知",
+    url: URLS.closureNotice,
+    date: "2025-11-24",
+    text: "因3号楼四层供电线路及给排水管道老化，学校定于11月24日至12月5日对407—412寝室及四层走廊进行封闭检修。"
+  },
   {
     title: "关于学生宿舍楼功能调整的说明",
     url: URLS.swapNews,
@@ -461,9 +509,26 @@ export const forumHome = () => {
       title: "3号楼407，2015年12月18日",
       url: URLS.forum407,
       author: "夜班老张",
-      num: "9 / 1204",
+      num: "13 / 1687",
+      last: "2025-11-19",
+      hot: true
+    },
+    {
+      tag: "旧帖",
+      title: "体育馆西侧为什么封了",
+      url: URLS.forumGym,
+      author: "林夏",
+      num: "8 / 941",
       last: "2019-11-03",
       hot: true
+    },
+    {
+      tag: "新帖",
+      title: "有人看过《雾锁万寿》吗？写的就是我们学校",
+      url: URLS.forumNovel,
+      author: "匿名",
+      num: "6 / 233",
+      last: "2025-11-20"
     },
     {
       tag: "旧帖",
@@ -566,8 +631,8 @@ export const forumThread407 = () =>
       <div class="forum-thread-meta">
         <span>楼主：夜班老张</span>
         <span>2015-12-19 09:12</span>
-        <span>查看：1204</span>
-        <span>回复：9</span>
+        <span>查看：1687</span>
+        <span>回复：13</span>
       </div>
       <div class="forum-actions">
         <span class="forum-btn disabled">回复</span>
@@ -668,6 +733,53 @@ export const forumThread407 = () =>
         <p>他说晚上总听见上铺翻身。</p>
         <p>可他们寝室只有两个人。</p>`
     })}
+    ${post({
+      name: "赵敏",
+      avatar: "赵",
+      color: ["#8a6f7d", "#604a56"],
+      rank: "407 室友",
+      floor: "10#",
+      time: "2015-12-20 21:10",
+      content: `<p>我是407的赵敏。这几天一直不敢说话。</p>
+        <p>18号晚上，林夏一直在写东西。她说体育馆的账不对，图纸上写的钢筋和现场用的不是一种。她说验收组里有人收了钱。</p>
+        <p>她让我们别告诉老师，尤其别告诉总务处。她说第二天去器材室拿复印件。</p>
+        <p>第二天早上，她就没醒过来。</p>`
+    })}
+    ${post({
+      name: "夜班老张",
+      avatar: "张",
+      color: ["#6a8bad", "#40627f"],
+      rank: "生活老师",
+      floor: "11#",
+      time: "2015-12-21 08:40",
+      content: `<p>补一句。18号下午，总务处钱德海来过407，说是查线路。他在里面待了十几分钟。</p>
+        <p>他走后，林夏把门从里面反锁了，晚饭也没出来吃。</p>
+        <p>我当时以为小姑娘闹脾气。现在想想，她可能是怕。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "12#",
+      time: "2019-11-03 02:03",
+      content: `<p>我查过企业信息。2015年中标体育馆加固的万寿建工，法人代表叫钱德海，和学校总务处主任同名。</p>
+        <p>是不是一个人，我不知道。但那家公司2017年就注销了。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "13#",
+      time: "2025-11-19 23:41",
+      content: `<p>楼上说的那本《雾锁万寿》，${link(
+        URLS.novelChapter(3),
+        "第3章"
+      )}写的就是体育馆钢筋的事。</p>
+        <p>作者IP属地显示在万寿区。昨天还在更新。</p>
+        <p>你们自己去看吧。别在帖子里提名字。</p>`
+    })}
     <div class="forum-result-note">本帖由「万寿树下」存档计划于 2024-03-11 抓取。部分图片已失效，回复功能已关闭。</div>`
   );
 
@@ -739,9 +851,202 @@ export const forumThreadSwap = () =>
     <div class="forum-result-note">本帖已锁定，无法回复。存档编号：WS-20160826-031。</div>`
   );
 
+export const forumThreadGym = () =>
+  forumShell(
+    `<div class="forum-crumbs">当前位置：${link(URLS.forumHome, "万寿树下")} &gt; 校园杂谈 &gt; 体育馆西侧为什么封了</div>
+    <div class="forum-thread-head">
+      <h2>体育馆西侧为什么封了</h2>
+      <div class="forum-thread-meta">
+        <span>楼主：林夏</span>
+        <span>2015-12-17 22:41</span>
+        <span>查看：941</span>
+        <span>回复：8</span>
+      </div>
+      <div class="forum-actions">
+        <span class="forum-btn disabled">回复</span>
+      </div>
+    </div>
+    ${post({
+      name: "林夏",
+      avatar: "夏",
+      color: ["#7d8f86", "#4f6259"],
+      rank: "高二（7）班",
+      floor: "1#",
+      time: "2015-12-17 22:41",
+      content: `<p>体育馆西侧看台后面那排钢筋，今天被帆布盖起来了。</p>
+        <p>我趁工人吃饭拍了照。图纸上写的是HRB400，现场用的是普通圆钢，直径也不对。</p>
+        <p>这个工程不是刚验收吗？</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "2#",
+      time: "2015-12-17 22:55",
+      content: `<p>别乱说。赵校长今天在教师会上刚强调过，不要在群里传谣。</p>`
+    })}
+    ${post({
+      name: "林夏",
+      avatar: "夏",
+      color: ["#7d8f86", "#4f6259"],
+      rank: "高二（7）班",
+      floor: "3#",
+      time: "2015-12-17 23:06",
+      content: `<p>我有照片，还有复印的验收单。</p>
+        <p>总务处钱德海昨天找过我，让我把东西交出来。他说这是为了学校好。</p>
+        <p>我不觉得这是为了学校好。</p>`
+    })}
+    ${post({
+      name: "赵敏",
+      avatar: "赵",
+      color: ["#8a6f7d", "#604a56"],
+      rank: "407 室友",
+      floor: "4#",
+      time: "2015-12-17 23:12",
+      content: `<p>林夏你别发了。</p>
+        <p>回寝室再说。钱主任刚才在楼道里问你回来没有。</p>`
+    })}
+    ${post({
+      name: "林夏",
+      avatar: "夏",
+      color: ["#7d8f86", "#4f6259"],
+      rank: "高二（7）班",
+      floor: "5#",
+      time: "2015-12-17 23:19",
+      content: `<p>如果我明天没来上课，去体育馆西侧器材室，第三个柜子。</p>
+        <p>钥匙在窗台下面。</p>
+        <p>别一个人去。</p>`
+    })}
+    ${post({
+      name: "管理员",
+      avatar: "管",
+      color: ["#7a7a7a", "#555555"],
+      rank: "论坛管理",
+      floor: "6#",
+      time: "2015-12-18 08:02",
+      content: `<p>本帖涉及未经核实的信息，暂时锁定。请勿继续传播。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "7#",
+      time: "2019-11-03 02:20",
+      content: `<p>器材室2016年就拆了。里面的柜子搬到3号楼四层最里面的杂物间。</p>
+        <p>我去年回去看过，杂物间还锁着。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "8#",
+      time: "2025-11-19 23:52",
+      content: `<p>${link(URLS.novelChapter(3), "《雾锁万寿》第3章")}就是按这个帖子写的。</p>
+        <p>第7章更直接，连钱德海的名字都没改。</p>`
+    })}
+    <div class="forum-result-note">本帖由「万寿树下」存档计划于 2024-03-11 抓取。部分楼层已丢失，回复功能已关闭。</div>`
+  );
+
+export const forumThreadNovel = () =>
+  forumShell(
+    `<div class="forum-crumbs">当前位置：${link(URLS.forumHome, "万寿树下")} &gt; 校园杂谈 &gt; 有人看过《雾锁万寿》吗</div>
+    <div class="forum-thread-head">
+      <h2>有人看过《雾锁万寿》吗？写的就是我们学校</h2>
+      <div class="forum-thread-meta">
+        <span>楼主：匿名</span>
+        <span>2025-11-19 23:37</span>
+        <span>查看：233</span>
+        <span>回复：6</span>
+      </div>
+      <div class="forum-actions">
+        <span class="forum-btn disabled">回复</span>
+      </div>
+    </div>
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "1#",
+      time: "2025-11-19 23:37",
+      content: `<p>万点中文网那本《雾锁万寿》，主角住的寝室也是407。</p>
+        <p>2015年死的女生也姓林。第3章写体育馆钢筋，第7章写副校长。</p>
+        <p>作者是不是我们学校的？</p>`
+    })}
+    ${post({
+      name: "夜猫子",
+      avatar: "夜",
+      color: ["#5f6f8a", "#3d4c64"],
+      rank: "高三",
+      floor: "2#",
+      time: "2025-11-19 23:44",
+      content: `<p>看了。第3章基本就是那个旧帖的内容。</p>
+        <p>第7章更狠，直接写副校长和总务主任怎么分的钱。</p>
+        <p>作者肯定知道内情。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "3#",
+      time: "2025-11-19 23:51",
+      content: `<p>别在帖子里发链接，管理员会删。</p>
+        <p>直接搜书名就行。</p>`
+    })}
+    ${post({
+      name: "南门小卖部",
+      avatar: "南",
+      color: ["#9b7d5a", "#6f5538"],
+      rank: "高三",
+      floor: "4#",
+      time: "2025-11-20 00:02",
+      content: `<p>小说而已，别对号入座。</p>
+        <p>你们这样传，学校又要查手机了。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "5#",
+      time: "2025-11-20 00:09",
+      content: `<p>作者昨天23:58刚更新。</p>
+        <p>IP属地：万寿区。</p>`
+    })}
+    ${post({
+      name: "匿名",
+      avatar: "匿",
+      color: ["#8d96a0", "#626c77"],
+      rank: "游客",
+      floor: "6#",
+      time: "2025-11-20 00:14",
+      content: `<p>第7章刚才没了。</p>
+        <p>作者在章节下面留了一句：我被约谈了，剩下的在器材室。</p>`
+    })}
+    <div class="forum-result-note">本帖已被管理员移动至校园杂谈。部分回复已折叠。</div>`
+  );
+
 export const forumSearch = (q) => {
   const query = (q || "").trim();
   const threads = [
+    {
+      title: "体育馆西侧为什么封了",
+      url: URLS.forumGym,
+      author: "林夏",
+      date: "2015-12-17",
+      text: "体育馆西侧看台后的钢筋被换过。林夏说图纸和现场不符，还留下了器材室的线索。"
+    },
+    {
+      title: "有人看过《雾锁万寿》吗？写的就是我们学校",
+      url: URLS.forumNovel,
+      author: "匿名",
+      date: "2025-11-19",
+      text: "万点中文网连载小说，疑似以2015年407事件为原型，第7章已被删除。"
+    },
     {
       title: "3号楼407，2015年12月18日",
       url: URLS.forum407,
@@ -843,6 +1148,20 @@ const WANSO_INDEX = [
     source: "www.wszx.edu.cn",
     text: "2015年12月21日，学校组织住宿生开展消防演练，生活老师对3号楼各寝室进行夜间巡查。",
     tags: ["宿舍", "3号楼", "消防", "2015"]
+  },
+  {
+    title: "雾锁万寿 - 万点中文网",
+    url: URLS.novelHome,
+    source: "www.wandianzw.com",
+    text: "连载悬疑小说：2015年冬天，万寿区实验中学一名女生死在407寝室。第7章已被作者删除。",
+    tags: ["小说", "雾锁万寿", "407", "林夏", "万寿区"]
+  },
+  {
+    title: "我校体育馆加固改造工程通过验收 - 万寿区实验中学",
+    url: URLS.gymNews,
+    source: "www.wszx.edu.cn",
+    text: "2015年12月17日，体育馆加固工程通过验收，施工单位为万寿建工集团有限公司。",
+    tags: ["体育馆", "万寿建工", "2015", "验收"]
   },
   {
     title: "有没有人觉得3号楼4层不太对 - 万寿树下",
@@ -964,6 +1283,181 @@ export const forumUnavailable = () =>
     </div>`
   );
 
+// ---------------- 网络小说 ----------------
+
+const NOVEL_CHAPTERS = [
+  { n: 1, title: "407的四号床", date: "2025-11-18 22:10", vip: false },
+  { n: 2, title: "2016年的换寝通知", date: "2025-11-18 23:44", vip: false },
+  { n: 3, title: "体育馆的钢筋", date: "2025-11-19 23:52", vip: false },
+  { n: 4, title: "账本", date: "2025-11-19 23:54", vip: true },
+  { n: 5, title: "没有找到的手机", date: "2025-11-19 23:55", vip: true },
+  { n: 6, title: "四楼杂物间", date: "2025-11-19 23:57", vip: true },
+  { n: 7, title: "赵校长", date: "2025-11-19 23:58", vip: true, removed: true }
+];
+
+function novelShell(inner, title = "雾锁万寿") {
+  return `<div class="web-page novel-page">
+    <div class="novel-topbar">
+      <span class="novel-logo">万点中文网</span>
+      <span class="novel-toplink">首页</span>
+      <span class="novel-toplink">书库</span>
+      <span class="novel-toplink">排行榜</span>
+      <span class="novel-toplink">我的书架</span>
+    </div>
+    ${inner}
+    <div class="novel-footer">
+      <p>万点中文网 · 本站作品均为作者授权发布</p>
+      <p>Copyright © 2009-2025 wandianzw.com 版权所有</p>
+      <p class="novel-filing">网络出版服务许可证（总）网出证（万）字第 047 号</p>
+    </div>
+  </div>`;
+}
+
+export const novelHome = () => {
+  const chapters = NOVEL_CHAPTERS.map(
+    (c) =>
+      `<div class="novel-chapter-row${c.removed ? " removed" : ""}">
+        <span class="novel-ch-num">第${c.n}章</span>
+        <span class="novel-ch-title">${c.removed ? `<s>${c.title}</s>` : link(URLS.novelChapter(c.n), c.title)}</span>
+        <span class="novel-ch-date">${c.date}</span>
+        ${c.removed ? '<span class="novel-ch-tag">已删除</span>' : c.vip ? '<span class="novel-ch-tag vip">VIP</span>' : ""}
+      </div>`
+  ).join("");
+
+  return novelShell(
+    `<div class="novel-head">
+      <div class="novel-cover"><span>雾</span><span>锁</span><span>万</span><span>寿</span></div>
+      <div class="novel-meta">
+        <h1>雾锁万寿</h1>
+        <p class="novel-author">作者：夜航船　分类：悬疑 / 校园　状态：连载中</p>
+        <p class="novel-stats">12.6万字　总点击 4.7万　推荐 3126　收藏 908</p>
+        <p class="novel-tags"><span>校园</span><span>悬疑</span><span>真实事件改编</span><span>群像</span></p>
+        <p class="novel-intro">2015年冬天，万寿区实验中学一名女生死在407寝室。门从里面反锁，窗户开着，桌上留着一杯没喝完的水。学校说她是突发疾病。第二年，学校把男女寝室对调了。十年后，一个叫周予安的男生住进了407。他收到了一个陌生人的邮件。</p>
+        <div class="novel-actions">
+          <span class="novel-btn primary">开始阅读</span>
+          <span class="novel-btn">加入书架</span>
+          <span class="novel-btn">投推荐票</span>
+        </div>
+      </div>
+    </div>
+    <div class="novel-latest">最新更新：2025-11-20 00:14　<a href="#" data-web="${URLS.novelChapter(7)}">第7章 赵校长（已删除）</a></div>
+    <div class="novel-section">
+      <div class="novel-section-head"><b>章节目录</b><span>共 7 章 · 正序</span></div>
+      <div class="novel-chapter-list">${chapters}</div>
+    </div>
+    <div class="novel-section novel-say">
+      <div class="novel-section-head"><b>作者有话说</b></div>
+      <p>本故事纯属虚构，涉及单位、人物均为化名。如有雷同，说明你也在万寿区。</p>
+      <p>——夜航船，2025-11-20 00:14</p>
+    </div>
+    <div class="novel-section">
+      <div class="novel-section-head"><b>最新评论</b><span>共 218 条</span></div>
+      <div class="novel-comment"><b>路过的鱼</b><span>2025-11-20 00:03</span><p>作者是不是本校的？细节太真了。</p></div>
+      <div class="novel-comment"><b>匿名读者</b><span>2025-11-20 00:08</span><p>第7章刚才还能看，现在没了。</p></div>
+      <div class="novel-comment"><b>夜航船</b><span>2025-11-20 00:14</span><p>我被约谈了。剩下的在器材室第三个柜子。别一个人去。</p></div>
+    </div>`
+  );
+};
+
+const CHAPTER_TEXT = {
+  1: `<h1>第1章 407的四号床</h1>
+    <p>周予安第一次听见那张床响，是在凌晨零点零三分。</p>
+    <p>声音不大，像是有人在上面翻了个身。可他睡在下铺，上铺堆着纸箱和旧被子，根本没人。</p>
+    <p>他给室友陈默发消息：你听见了吗。</p>
+    <p>陈默回得很快：听见了。每天都响。</p>
+    <p>他们住的是3号楼407。四张床，只住了两个人。靠窗的下铺空着，床板上贴着一张发黄的纸条，上面写着三个字：不要睡。</p>
+    <p>周予安把纸条撕下来，背面还有一行更小的字。</p>
+    <p>2015.12.18。</p>`,
+  2: `<h1>第2章 2016年的换寝通知</h1>
+    <p>学校档案室的网站上，还留着2016年8月26日的一份通知。</p>
+    <p>《关于学生宿舍楼功能调整的说明》里写：为进一步优化住宿条件，经研究决定，对3号楼、4号楼功能进行调整。</p>
+    <p>没有解释为什么调整，也没有解释为什么要在夜里搬床。</p>
+    <p>周予安把网页往下拉，看到一行很小的字：本次调整涉及3号楼四层部分寝室，请相关学生于8月20日22:00前完成搬迁。</p>
+    <p>22:00。又是这个时间。</p>
+    <p>他想起论坛里那个2016年的帖子。有人问：正常调整需要半夜搬吗？</p>
+    <p>没有人回答。</p>`,
+  3: `<h1>第3章 体育馆的钢筋</h1>
+    <p>林晚第一次走进体育馆西侧的时候，工人们正在拆脚手架。</p>
+    <p>看台后面的钢筋被帆布盖着，露出的一截颜色发暗。她蹲下去，用手机拍了两张。图纸上是HRB400，现场用的是普通圆钢，直径也小了一圈。</p>
+    <p>她把照片发给在工地做过监理的舅舅。舅舅只回了一句：这不是加固，这是糊弄。</p>
+    <p>那天下午，总务处主任钱德海把她叫到办公室。桌上放着一份验收报告，最后一页已经签好了字。</p>
+    <p>“你一个学生，管这些做什么。”钱德海说，“学校不会亏待你。”</p>
+    <p>林晚没有拿那个信封。她把验收单复印了三份：一份塞进407的床板下面，一份放进体育馆西侧器材室第三个柜子，还有一份寄给了一个她从未见过的人。</p>
+    <p>晚上九点四十，钱德海来查寝。他站在门口，没有进来，只说了一句：</p>
+    <p>“有些东西，看见了也要当没看见。”</p>
+    <p>林晚把门反锁了。她给室友赵敏发了一条消息：如果我明天没醒，别让任何人动我的床。</p>
+    <p>第二天早上六点二十，生活老师老张用备用钥匙打开了407的门。</p>
+    <p>窗户开着。桌上的水还是温的。</p>`,
+  4: `<h1>第4章 账本</h1>
+    <p>那本账不是学校财务室的那本。</p>
+    <p>封皮是普通的牛皮纸，第一页写着“2015年体育馆加固工程 备用”。里面的数字对不上图纸，也对不上验收报告。</p>
+    <p>钢筋少了两百多吨。钱却一分没少花。</p>
+    <p>林晚把最后一页拍下来的时候，手机只剩百分之三的电。她把照片设成了定时邮件，收件人是一个她只在论坛后台见过的ID。</p>
+    <p>邮件定在零点发送。</p>
+    <p>她没有等到零点。</p>`,
+  5: `<h1>第5章 没有找到的手机</h1>
+    <p>警方来过三次。</p>
+    <p>第一次，他们问寝室里有没有少东西。赵敏说林晚的手机不见了。</p>
+    <p>第二次，他们问林晚最近有没有和谁结怨。班主任说没有，林晚成绩好，性格安静。</p>
+    <p>第三次，他们带走了那杯水。</p>
+    <p>水杯的检测结果没有公开。学校在2016年春天换掉了3号楼所有的门锁，又在暑假把男女寝室对调。</p>
+    <p>林晚的母亲来收拾遗物那天，在407门口站了很久。她没有哭，只问了一句：</p>
+    <p>“我女儿的手机，你们找到了吗？”</p>
+    <p>没有人回答她。</p>`,
+  6: `<h1>第6章 四楼杂物间</h1>
+    <p>器材室在2016年拆了。里面的柜子被搬到了3号楼四层最里面的杂物间。</p>
+    <p>杂物间没有门牌，门是铁的，锁是后来换的。</p>
+    <p>周予安在2025年11月19日的晚上，第一次走到那扇门前。他没有钥匙。</p>
+    <p>门缝里透出一股旧木头和铁锈的味道。</p>
+    <p>他蹲下去，看见门底有一张被踩脏的纸角。他抽出来，是一张复印纸，上面只剩半行字：</p>
+    <p>“……如果我没回来，把这份东西交给……”</p>
+    <p>后面的字被水泡烂了。</p>`,
+  7: `<h1>第7章 赵校长</h1>
+    <div class="novel-removed">
+      <p class="novel-gone">本章已被作者删除。</p>
+      <p>作者有话说：我被约谈了。剩下的东西在器材室第三个柜子。别一个人去。</p>
+      <p class="novel-cache-title">网页快照（2025-11-20 00:31）</p>
+      <p class="novel-cache">赵广利把那份验收报告推到桌子中间，说：“我让你去把东西拿回来，没让你弄出人命。”</p>
+      <p class="novel-cache">钱德海说：“她自己反锁的门。窗户开着，谁都能爬进来。跟我们有什么关系。”</p>
+      <p class="novel-cache">“那间寝室呢？”</p>
+      <p class="novel-cache">“明年换宿舍。让男生住进去。没人会记得。”</p>
+      <p class="novel-cache">——以上内容已被删除。</p>
+    </div>`
+};
+
+export const novelChapter = (n) => {
+  const chapter = NOVEL_CHAPTERS.find((c) => c.n === n);
+  if (!chapter) {
+    return novelShell(
+      `<div class="novel-gone-page"><h1>章节不存在</h1><p>该章节可能已被删除。</p><p>${link(URLS.novelHome, "返回目录")}</p></div>`
+    );
+  }
+  const prev = n > 1 ? link(URLS.novelChapter(n - 1), "上一章") : "<span>上一章</span>";
+  const next = n < 7 ? link(URLS.novelChapter(n + 1), "下一章") : "<span>下一章</span>";
+  return novelShell(
+    `<div class="novel-reader">
+      <div class="novel-reader-head">
+        <div class="novel-crumb">${link(URLS.novelHome, "雾锁万寿")} &gt; 第${n}章</div>
+        <h1>第${n}章 ${chapter.removed ? `<s>${chapter.title}</s>` : chapter.title}</h1>
+        <div class="novel-reader-meta">作者：夜航船　更新时间：${chapter.date}　字数：2318</div>
+      </div>
+      <div class="novel-text">${CHAPTER_TEXT[n] || ""}</div>
+      <div class="novel-reader-nav">${prev}<a href="#" data-web="${URLS.novelHome}">目录</a>${next}</div>
+      <div class="novel-reader-note">本章完。请支持正版阅读。</div>
+      <div class="novel-comments">
+        <div class="novel-section-head"><b>本章评论</b><span>共 43 条</span></div>
+        <div class="novel-comment"><b>匿名读者</b><span>2025-11-20 00:06</span><p>赵校长这段也太敢写了。</p></div>
+        <div class="novel-comment"><b>路过的鱼</b><span>2025-11-20 00:11</span><p>作者保重。</p></div>
+      </div>
+    </div>`
+  );
+};
+
+export const novelMissing = () =>
+  novelShell(
+    `<div class="novel-gone-page"><h1>书籍不存在</h1><p>您访问的书籍可能已下架。</p><p>${link(URLS.novelHome, "返回《雾锁万寿》")}</p></div>`
+  );
+
 // ---------------- router ----------------
 
 export function normalizeUrl(raw) {
@@ -1004,6 +1498,24 @@ export function resolveWeb(rawUrl, state = {}) {
   const host = u.hostname.toLowerCase();
   const path = u.pathname;
 
+  if (host === "www.wandianzw.com" || host === "wandianzw.com" || host === "m.wandianzw.com") {
+    const match = path.match(/^\/book\/40371\/(\d+)\.html$/);
+    if (path === "/book/40371/" || path === "/book/40371" || path === "/book/40371/index.html") {
+      return { url, title: "雾锁万寿 - 万点中文网", kind: "novel", html: novelHome() };
+    }
+    if (match) {
+      const n = Number(match[1]);
+      const chapter = NOVEL_CHAPTERS.find((c) => c.n === n);
+      return {
+        url,
+        title: `雾锁万寿 第${n}章${chapter ? " " + chapter.title : ""} - 万点中文网`,
+        kind: "novel",
+        html: novelChapter(n)
+      };
+    }
+    return { url, title: "书籍不存在 - 万点中文网", kind: "novel", html: novelMissing() };
+  }
+
   if (host === "www.wszx.edu.cn" || host === "wszx.edu.cn") {
     let page = null;
     let title = "万寿区实验中学";
@@ -1016,6 +1528,12 @@ export function resolveWeb(rawUrl, state = {}) {
     } else if (path === "/news/2015-12-21.html") {
       page = officialFireNews();
       title = "我校开展冬季消防安全演练";
+    } else if (path === "/news/2015-12-17.html") {
+      page = officialGymNews();
+      title = "我校体育馆加固改造工程通过验收";
+    } else if (path === "/notice/2025-11-24.html") {
+      page = officialClosureNotice();
+      title = "关于3号楼四层临时封闭检修的通知";
     } else if (path === "/notice/2025-11-20.html") {
       page = officialSafetyNotice();
       title = "关于开展2025年冬季校园安全隐患排查的通知";
@@ -1075,6 +1593,12 @@ export function resolveWeb(rawUrl, state = {}) {
     } else if (path === "/thread-20160826.html") {
       page = forumThreadSwap();
       title = "2016年换宿舍那事有人记得吗？";
+    } else if (path === "/archiver/tid-20151217.html") {
+      page = forumThreadGym();
+      title = "体育馆西侧为什么封了";
+    } else if (path === "/thread-20251119.html") {
+      page = forumThreadNovel();
+      title = "有人看过《雾锁万寿》吗？";
     } else if (path === "/search" || path === "/search.php") {
       const q = new URLSearchParams(u.search).get("q") || "";
       page = forumSearch(q);

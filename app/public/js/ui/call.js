@@ -37,6 +37,31 @@ function addCallLog(contact, type, duration) {
   });
 }
 
+function callActionsHTML(inCall) {
+  if (!inCall) {
+    return `<div class="call-action">
+        <button class="call-btn decline" data-act="decline">${icon("phoneDown")}</button>
+        <span>拒绝</span>
+      </div>
+      <div class="call-action">
+        <button class="call-btn answer" data-act="answer">${icon("phoneUp")}</button>
+        <span>接听</span>
+      </div>`;
+  }
+  return `<div class="call-action">
+      <button class="call-btn small" data-act="mute">${icon("mic")}</button>
+      <span>静音</span>
+    </div>
+    <div class="call-action">
+      <button class="call-btn decline" data-act="hangup">${icon("phoneDown")}</button>
+      <span>挂断</span>
+    </div>
+    <div class="call-action">
+      <button class="call-btn small" data-act="speaker">${icon("volume")}</button>
+      <span>免提</span>
+    </div>`;
+}
+
 function buildOverlay(contact, direction) {
   const root = document.getElementById("overlay-root");
   const wrap = document.createElement("div");
@@ -50,29 +75,7 @@ function buildOverlay(contact, direction) {
     </div>
     <div class="call-subtitles"></div>
     <div class="call-actions">
-      ${
-        isIncoming
-          ? `<div class="call-action">
-              <button class="call-btn decline" data-act="decline">${icon("phoneDown")}</button>
-              <span>拒绝</span>
-            </div>
-            <div class="call-action">
-              <button class="call-btn answer" data-act="answer">${icon("phoneUp")}</button>
-              <span>接听</span>
-            </div>`
-          : `<div class="call-action">
-              <button class="call-btn small" data-act="mute">${icon("mic")}</button>
-              <span>静音</span>
-            </div>
-            <div class="call-action">
-              <button class="call-btn decline" data-act="hangup">${icon("phoneDown")}</button>
-              <span>挂断</span>
-            </div>
-            <div class="call-action">
-              <button class="call-btn small" data-act="speaker">${icon("volume")}</button>
-              <span>免提</span>
-            </div>`
-      }
+      ${callActionsHTML(!isIncoming)}
     </div>
     <div class="call-hint">${isIncoming ? "中国移动 · 移动电话" : "中国移动 · 移动电话"}</div>
   </div>`;
@@ -168,7 +171,19 @@ function finish(reason = "ended") {
 
 function playLines(lines) {
   (lines || []).forEach(({ at, text }) => {
-    schedule(() => addSubtitle(text), at || 0);
+    schedule(() => {
+      addSubtitle(text);
+      if (/你身后是谁|通话中断/.test(text)) {
+        const wrap = active?.ui?.wrap;
+        const screen = document.getElementById("screen");
+        screen?.classList.add("screen-glitch");
+        wrap?.classList.add("is-glitched");
+        setTimeout(() => {
+          screen?.classList.remove("screen-glitch");
+          wrap?.classList.remove("is-glitched");
+        }, 1100);
+      }
+    }, at || 0);
   });
 }
 
@@ -267,7 +282,22 @@ export function startIncomingCall(contact, script, callbacks = {}) {
     if (!active || active.answered) return;
     active.answered = true;
     stopIncomingRing();
-    active.ui.wrap.querySelector(".call-avatar")?.classList.remove("ringing");
+
+    const wrap = active.ui.wrap;
+    wrap.classList.add("in-call");
+    wrap.querySelector(".call-avatar")?.classList.remove("ringing");
+    const actions = wrap.querySelector(".call-actions");
+    if (actions) actions.innerHTML = callActionsHTML(true);
+    const hint = wrap.querySelector(".call-hint");
+    if (hint) hint.textContent = "中国移动 · 通话中";
+    const subs = wrap.querySelector(".call-subtitles");
+    if (subs && !wrap.querySelector(".call-live")) {
+      const live = document.createElement("div");
+      live.className = "call-live";
+      live.textContent = "实时字幕";
+      subs.before(live);
+    }
+
     startTimer();
     playLines(script.lines || []);
     if (typeof active.onAnswer === "function") active.onAnswer();
@@ -286,8 +316,11 @@ export function startIncomingCall(contact, script, callbacks = {}) {
   active.ui.wrap.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-act]");
     if (!btn) return;
-    if (btn.dataset.act === "answer") answer();
-    if (btn.dataset.act === "decline") decline("declined");
+    const act = btn.dataset.act;
+    if (act === "answer") answer();
+    else if (act === "decline") decline("declined");
+    else if (act === "hangup") finish("hangup");
+    else if (act === "mute" || act === "speaker") btn.classList.toggle("on");
   });
 
   active.onDecline = callbacks.onDecline || null;

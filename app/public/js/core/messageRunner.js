@@ -259,6 +259,7 @@ function offerIncomingCall() {
       commit((s) => {
         s.demo.callDeclined = true;
         s.demo.finished = true;
+        s.demo.callEndedAt = s.t;
       });
       const active = chatIsActive("chen");
       pushMessage(
@@ -287,6 +288,7 @@ function offerIncomingCall() {
         commit((s) => {
           s.demo.callAnswered = true;
           s.demo.finished = true;
+          s.demo.callEndedAt = s.t;
         });
       }
     }

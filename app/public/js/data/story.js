@@ -113,6 +113,13 @@ export const MAILS = [
 2016年暑假，学校把男女宿舍楼对调了。你们现在住的3号楼，就是当年的女生楼。
 这不是什么秘密，只是没人愿意提。
 
+但林夏不是病死的。
+她死前在查学校体育馆的加固工程。2015年7月，学校花了286万加固西侧看台。她舅舅做工程，她发现图纸上写的是HRB400钢筋，现场用的却是普通圆钢，直径也不对。
+她把验收单复印了三份。一份塞在407的床板下面，一份放在体育馆西侧器材室第三个柜子，还有一份寄给了我。
+12月17日晚上，她在论坛发帖。第二天早上，她就没醒过来。
+学校说她是心源性猝死。可她的手机到现在都没找到。
+2016年换宿舍，2025年11月24日又要封四楼。你明白他们在做什么吗。
+
 今晚不要睡。
 零点以后，如果有人用你室友的号码给你发消息，不要回。
 不管他说什么，都不要回。
@@ -124,6 +131,42 @@ https://bbs.wszx.edu.cn/archiver/tid-20151218.html
 
 附件是我当年拍的照片。还有一段录音。
 录音不要外放。
+
+——一个还记得的人`
+  },
+  {
+    id: "oldstudent2",
+    fromName: "旧校友",
+    fromAddr: "oldstudent2015@163.com",
+    time: 1440,
+    requiresFlag: "chapter2",
+    subject: "林夏留下的东西不在寝室",
+    snippet: "四楼要封了。器材室第三个柜子，今晚再不去就来不及。",
+    readDefault: false,
+    avatar: "旧",
+    color: "#6d4b4b",
+    anonymous: true,
+    attachments: [
+      {
+        type: "photo",
+        photoId: "diary",
+        name: "diary_03.jpg",
+        meta: "JPG · 1.4 MB"
+      }
+    ],
+    body: `你看到论坛里的帖子了吗。
+
+林夏死前把一份复印件藏在体育馆西侧器材室第三个柜子。2016年器材室拆了，柜子被搬到3号楼四层最里面的杂物间。
+学校11月24日要封四楼。他们不是在修线路。
+
+有人把这件事写成了小说。第3章和第7章你应该看看：
+https://www.wandianzw.com/book/40371/
+
+2015年12月17日的旧帖还留着：
+https://bbs.wszx.edu.cn/archiver/tid-20151217.html
+
+附件是我从她母亲那里翻拍的一页日记。
+别一个人去。
 
 ——一个还记得的人`
   }
@@ -232,7 +275,7 @@ export const MIDNIGHT_SCRIPT = {
     { type: "them", text: "别回我", delay: 700 },
     { type: "them", text: "刚才那些不是我发的", delay: 3200 },
     { type: "them", text: "我手机一直放在桌上", delay: 3000 },
-    { type: "system", text: "对方撤回了一条消息", delay: 2600 },
+    { type: "typing", duration: 5200 },
     { type: "them", text: "你手机在谁手里？", delay: 3200 },
     { type: "end", delay: 1400 }
   ]
@@ -397,7 +440,17 @@ export const PHOTOS = [
     location: "位置信息已清除",
     album: "信息",
     lockedUntil: "msg",
-    note: "陈默发来的照片。你放大看了很久，靠窗的下铺，被子确实鼓着。那是你的床。"
+    note: "陈默发来的照片。照片很暗，靠窗的下铺看不清楚，被子好像鼓着。那是你的床。"
+  },
+  {
+    id: "diary",
+    src: "./assets/photo-diary.jpg",
+    title: "diary_03.jpg",
+    date: "2015年12月17日 23:26",
+    location: "翻拍 · 林夏日记",
+    album: "邮件",
+    lockedUntil: "chapter2",
+    note: "旧校友发来的第二封邮件附件。日记本的一页，字迹很急，最后一行被水晕开了。"
   }
 ];
 
@@ -430,8 +483,10 @@ export const RECORDINGS = [
       { at: 5, who: "林夏", text: "你们谁把门锁了？" },
       { at: 10, who: "赵敏", text: "不是我。" },
       { at: 15, who: "林夏", text: "门把手在动。" },
+      { at: 18, who: "赵敏", text: "是不是钱主任？" },
       { at: 21, text: "[三下敲门声]" },
       { at: 27, who: "林夏", text: "别出声。" },
+      { at: 30, who: "林夏", text: "东西我放在器材室了。" },
       { at: 33, text: "[床板响]" },
       { at: 38, who: "林夏", text: "4号床不是没人吗？" },
       { at: 43, text: "[录音中断]" }
@@ -457,5 +512,11 @@ export const NOTES = [
     title: "梦",
     date: "2025年11月8日 03:12",
     body: "又梦见走廊尽头有人站着。\n醒过来的时候，手机屏幕是亮的，停在拨号界面。\n号码没拨出去。"
+  },
+  {
+    id: "n4",
+    title: "体育馆",
+    date: "2025年11月19日 23:58",
+    body: "旧帖：2015年12月17日，林夏说体育馆加固的钢筋被换了。\n她说东西在器材室第三个柜子。\n器材室2016年拆了，柜子搬到3号楼四层杂物间。\n11月24日学校要封四楼。\n\n别一个人去。"
   }
 ];

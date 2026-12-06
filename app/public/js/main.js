@@ -47,6 +47,12 @@ let locked = true;
 let shadeOpen = false;
 let renderQueued = false;
 let touchStartY = null;
+let keyboardBase = window.innerHeight;
+let keyboardFallbackTimer = null;
+
+function isMobileViewport() {
+  return navigator.maxTouchPoints > 0 && window.innerWidth <= 900;
+}
 
 const TILES = [
   { key: "wifi", icon: "wifi", label: "WLAN" },
@@ -292,8 +298,9 @@ function fireMidnight() {
   });
 
   const screen = $("screen");
-  screen.classList.add("flicker");
+  screen.classList.add("flicker", "screen-glitch");
   setTimeout(() => screen.classList.remove("flicker"), 1200);
+  setTimeout(() => screen.classList.remove("screen-glitch"), 1500);
 
   notify({
     id: "wifi-lost",
@@ -310,9 +317,74 @@ function fireMidnight() {
   }, 2200);
 }
 
+function fireChapterTwo() {
+  commit((s) => {
+    s.fired.chapter2 = true;
+    s.flags.chapter2 = true;
+  });
+  const screen = $("screen");
+  screen.classList.add("screen-glitch");
+  setTimeout(() => screen.classList.remove("screen-glitch"), 900);
+  notify({
+    id: "mail-oldstudent2",
+    app: "mail",
+    appName: "邮件",
+    title: "旧校友",
+    text: "林夏留下的东西不在寝室",
+    target: { app: "mail", mailId: "oldstudent2" },
+    vibratePattern: [30, 60, 30]
+  });
+}
+
 function checkEvents() {
   if (state.t >= 22 * 60 && !state.fired.mail) fireMail();
   if (state.t >= 1440 && !state.fired.midnight) fireMidnight();
+  if (state.demo.finished && !state.fired.chapter2) {
+    const endedAt = state.demo.callEndedAt ?? state.t;
+    if (state.t >= endedAt + 2) fireChapterTwo();
+  }
+}
+
+function syncKeyboard() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+
+  const active = document.activeElement;
+  const editing = !!active && /^(INPUT|TEXTAREA)$/.test(active.tagName);
+  if (!editing) keyboardBase = window.innerHeight;
+
+  const layoutReduced = window.innerHeight < keyboardBase - 80;
+  const overlap = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  const kb = editing && !layoutReduced ? Math.round(overlap) : 0;
+
+  document.documentElement.style.setProperty("--kb-height", `${kb}px`);
+  document.body.classList.toggle("keyboard-open", kb > 0);
+
+  clearTimeout(keyboardFallbackTimer);
+  if (kb > 0) {
+    document.body.classList.remove("keyboard-fallback");
+    setTimeout(() => active.scrollIntoView({ block: "nearest" }), 80);
+  } else if (editing && !layoutReduced && isMobileViewport()) {
+    keyboardFallbackTimer = setTimeout(() => {
+      const view = window.visualViewport;
+      const current =
+        view ? Math.max(0, window.innerHeight - view.height - view.offsetTop) : 0;
+      if (current < 80 && document.activeElement === active) {
+        document.body.classList.add("keyboard-fallback");
+        active.scrollIntoView({ block: "nearest" });
+      }
+    }, 520);
+  } else {
+    document.body.classList.remove("keyboard-fallback");
+  }
+}
+
+function bindKeyboard() {
+  window.visualViewport?.addEventListener("resize", syncKeyboard);
+  window.visualViewport?.addEventListener("scroll", syncKeyboard);
+  window.addEventListener("resize", syncKeyboard);
+  document.addEventListener("focusin", () => setTimeout(syncKeyboard, 260));
+  document.addEventListener("focusout", () => setTimeout(syncKeyboard, 260));
 }
 
 function bindUI() {
@@ -399,6 +471,7 @@ function boot() {
   bindNotificationList($("lock-notifications"));
   bindNotificationList($("shade-notifications"));
   bindUI();
+  bindKeyboard();
 
   document.body.dataset.scene = "lock";
   $("lock-screen").hidden = false;

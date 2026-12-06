@@ -430,6 +430,70 @@
   animation: heads-up-out 0.24s ease forwards;
 }
 
+@keyframes frame-drop {
+  0%, 100% { transform: translate(0, 0); filter: none; }
+  6% { transform: translate(-2px, 0); filter: contrast(1.08); }
+  7% { transform: translate(2px, 0); }
+  8% { transform: translate(0, 0); }
+  41% { transform: translate(0, 1px); }
+  42% { transform: translate(0, 0); }
+  73% { transform: translate(1px, 0); filter: brightness(0.96); }
+  74% { transform: translate(0, 0); filter: none; }
+}
+
+@keyframes screen-tear {
+  0% { filter: none; transform: translate(0, 0); }
+  20% { filter: brightness(1.15) contrast(1.1); transform: translate(-3px, 0); }
+  21% { transform: translate(3px, 0); }
+  22% { transform: translate(0, 0); }
+  55% { filter: brightness(0.82) saturate(0.6); transform: translate(0, 2px); }
+  56% { transform: translate(0, 0); }
+  100% { filter: none; transform: translate(0, 0); }
+}
+
+#screen.screen-glitch {
+  animation: screen-tear 0.36s steps(2) 2;
+}
+
+#screen.screen-glitch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.22) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 0, 60, 0.08) 0 2px,
+      transparent 2px 7px
+    );
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+.call-wrap.is-glitched .call-avatar,
+.call-wrap.is-glitched .call-subtitles {
+  animation: frame-drop 0.9s steps(2) infinite;
+}
+
+.call-wrap.is-glitched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.045) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.7;
+}
+
 @keyframes heads-up-in {
   from {
     opacity: 0;
@@ -753,6 +817,15 @@
   gap: 9px;
   justify-content: flex-end;
   overflow-y: auto;
+}
+
+.call-live {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 4px 2px 0;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.34);
 }
 
 .call-subtitle {

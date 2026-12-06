@@ -14,6 +14,7 @@ function isUnlocked(photo) {
   if (!photo.lockedUntil) return true;
   if (photo.lockedUntil === "mail") return !!state.flags.readEmail;
   if (photo.lockedUntil === "msg") return !!state.photosUnlocked.dorm;
+  if (photo.lockedUntil === "chapter2") return !!state.flags.chapter2;
   return true;
 }
 
@@ -88,6 +89,7 @@ function openViewer(photoId) {
 
   const el = document.createElement("div");
   el.className = "photo-viewer";
+  if (["seal", "dorm", "diary"].includes(photoId)) el.classList.add("archive-photo");
   el.innerHTML = `<div class="pv-top">
       <button class="pv-close" data-pv="close" aria-label="关闭">${icon("close")}</button>
       <div class="pv-title">${photo.title}</div>

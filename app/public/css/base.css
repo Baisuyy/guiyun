@@ -9,6 +9,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --sb-h: calc(30px + var(--safe-top));
   --nav-h: calc(22px + var(--safe-bottom));
+  --kb-height: 0px;
 }
 
 * {

@@ -250,6 +250,7 @@
 /* ================= generic web page ================= */
 
 .web-page {
+  position: relative;
   min-height: 100%;
   font-family: var(--font-web);
   color: #3a3a3a;
@@ -258,6 +259,32 @@
   line-height: 1.8;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.web-page.archive-soft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0 47%,
+      rgba(255, 255, 255, 0.05) 47% 49%,
+      transparent 49% 100%
+    );
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+}
+
+.web-page.glitch-soft {
+  animation: frame-drop 0.28s steps(2) 7;
 }
 
 .web-page a {
@@ -1578,6 +1605,381 @@
   font-size: 12px;
   color: #1a73e8;
   background: #fff;
+}
+
+/* ================= 网络小说 ================= */
+
+.novel-page {
+  background: #f4f0e6;
+  color: #33312d;
+  font-family: var(--font-web);
+}
+
+.novel-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid #e5dfd2;
+  font-size: 11px;
+  color: #7a7469;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+.novel-logo {
+  font-family: var(--font-forum);
+  font-size: 15px;
+  font-weight: 700;
+  color: #2f6d4f;
+  letter-spacing: 0.06em;
+}
+
+.novel-toplink {
+  color: #6f6a60;
+}
+
+.novel-head {
+  display: flex;
+  gap: 14px;
+  padding: 18px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e8e2d6;
+}
+
+.novel-cover {
+  flex: 0 0 92px;
+  height: 126px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  padding: 12px 10px;
+  box-sizing: border-box;
+  background:
+    linear-gradient(145deg, rgba(20, 30, 40, 0.7), rgba(9, 13, 18, 0.96)),
+    #1b232b;
+  border: 1px solid #3d4a56;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  color: #e8e0cf;
+  font-family: var(--font-forum);
+  font-size: 19px;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+}
+
+.novel-cover span {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.novel-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.novel-meta h1 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #26221c;
+  letter-spacing: 0.02em;
+}
+
+.novel-author,
+.novel-stats {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  color: #8b8376;
+}
+
+.novel-tags {
+  margin: 7px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.novel-tags span {
+  padding: 2px 6px;
+  border: 1px solid #d8cfbf;
+  border-radius: 2px;
+  font-size: 9.5px;
+  color: #7b7162;
+  background: #faf7f0;
+}
+
+.novel-intro {
+  margin: 8px 0 10px;
+  font-size: 11px;
+  line-height: 1.75;
+  color: #5d574d;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.novel-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.novel-btn {
+  padding: 6px 11px;
+  border: 1px solid #cdbfa6;
+  border-radius: 2px;
+  font-size: 10.5px;
+  color: #6b5a40;
+  background: #fffdf8;
+}
+
+.novel-btn.primary {
+  border-color: #2f6d4f;
+  background: #2f6d4f;
+  color: #fff;
+}
+
+.novel-latest {
+  padding: 8px 16px;
+  background: #fbf7ed;
+  border-bottom: 1px solid #e8e2d6;
+  font-size: 10.5px;
+  color: #8a8173;
+}
+
+.novel-latest a {
+  color: #2f6d4f;
+}
+
+.novel-section {
+  margin-top: 10px;
+  background: #fff;
+  border-top: 1px solid #e8e2d6;
+  border-bottom: 1px solid #e8e2d6;
+}
+
+.novel-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 16px 6px;
+  font-size: 10px;
+  color: #9a9183;
+}
+
+.novel-section-head b {
+  font-size: 13px;
+  color: #33302a;
+}
+
+.novel-chapter-list {
+  padding-bottom: 6px;
+}
+
+.novel-chapter-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto auto;
+  gap: 7px;
+  align-items: baseline;
+  padding: 8px 16px;
+  border-top: 1px dotted #ece6da;
+  font-size: 11.5px;
+}
+
+.novel-ch-num,
+.novel-ch-date {
+  color: #a39a8b;
+  font-size: 9.5px;
+}
+
+.novel-ch-title a {
+  color: #33302a;
+}
+
+.novel-ch-title s {
+  color: #b2aa9d;
+}
+
+.novel-ch-tag {
+  padding: 1px 4px;
+  border: 1px solid #d8cbb4;
+  border-radius: 2px;
+  font-size: 8.5px;
+  color: #9a825e;
+}
+
+.novel-ch-tag.vip {
+  border-color: #c9a35a;
+  color: #b1843d;
+}
+
+.novel-chapter-row.removed {
+  opacity: 0.72;
+}
+
+.novel-say p,
+.novel-comment p {
+  margin: 0;
+  padding: 0 16px 8px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #5f594f;
+}
+
+.novel-say p:first-of-type {
+  padding-top: 2px;
+}
+
+.novel-comment {
+  padding-top: 8px;
+  border-top: 1px dotted #ece6da;
+}
+
+.novel-comment b {
+  padding: 0 16px;
+  font-size: 11px;
+  color: #2f6d4f;
+}
+
+.novel-comment span {
+  margin-left: 8px;
+  font-size: 9px;
+  color: #aaa294;
+}
+
+.novel-comment p {
+  padding-top: 3px;
+}
+
+.novel-reader {
+  padding-bottom: 20px;
+}
+
+.novel-reader-head {
+  padding: 14px 16px 8px;
+  background: #fff;
+  border-bottom: 1px solid #e8e2d6;
+}
+
+.novel-crumb {
+  font-size: 10px;
+  color: #9a9183;
+}
+
+.novel-reader-head h1 {
+  margin: 7px 0 4px;
+  font-size: 18px;
+  color: #2b2721;
+}
+
+.novel-reader-meta {
+  font-size: 9.5px;
+  color: #a39a8b;
+}
+
+.novel-text {
+  padding: 16px 18px 4px;
+  background: #faf7ef;
+  font-family: var(--font-forum);
+  font-size: 14.5px;
+  line-height: 2.05;
+  color: #37332c;
+}
+
+.novel-text h1 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.novel-text p {
+  margin: 0 0 0.9em;
+  text-indent: 2em;
+}
+
+.novel-reader-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  margin: 10px 0 0;
+  background: #fff;
+  border-top: 1px solid #e8e2d6;
+  border-bottom: 1px solid #e8e2d6;
+  font-size: 11px;
+  color: #2f6d4f;
+}
+
+.novel-reader-note {
+  padding: 10px 18px;
+  font-size: 9.5px;
+  color: #a39a8b;
+  text-align: center;
+}
+
+.novel-comments {
+  margin-top: 10px;
+  background: #fff;
+  border-top: 1px solid #e8e2d6;
+  border-bottom: 1px solid #e8e2d6;
+}
+
+.novel-removed {
+  padding: 4px 0 16px;
+}
+
+.novel-gone {
+  padding: 16px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-web);
+  font-size: 15px;
+  color: #9c342e;
+  text-indent: 0;
+}
+
+.novel-cache-title {
+  margin: 14px 0 6px;
+  font-family: var(--font-web);
+  font-size: 10px;
+  color: #9a9183;
+  text-indent: 0;
+}
+
+.novel-cache {
+  color: #6b655b;
+  font-size: 13px;
+}
+
+.novel-gone-page {
+  padding: 40px 20px;
+  text-align: center;
+  font-family: var(--font-web);
+  color: #6b655b;
+}
+
+.novel-gone-page h1 {
+  font-size: 18px;
+  color: #33302a;
+}
+
+.novel-footer {
+  margin-top: 16px;
+  padding: 14px 16px 24px;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.9;
+  color: #a39a8b;
+  background: #f4f0e6;
+}
+
+.novel-footer p {
+  margin: 0;
+}
+
+.novel-filing {
+  color: #b7afa3;
 }
 
 /* ================= screenshot lightbox ================= */
