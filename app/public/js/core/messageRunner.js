@@ -1,0 +1,322 @@
+import { state, commit, pushMessage } from "./store.js";
+import { MIDNIGHT_SCRIPT, CONTACTS, INCOMING_CALL } from "../data/story.js";
+import { notify } from "./notify.js";
+import { currentAppId } from "./router.js";
+import { startIncomingCall, isCallActive } from "../ui/call.js";
+import { toast } from "../ui/toast.js";
+
+let running = false;
+let timer = null;
+let callTimer = null;
+
+export function setActiveThread(threadId) {
+  window.__wszxActiveThread = threadId || "";
+}
+
+function chatIsActive(threadId) {
+  return currentAppId() === "messages" && window.__wszxActiveThread === threadId;
+}
+
+function typing(on) {
+  window.dispatchEvent(
+    new CustomEvent("wszx:typing", { detail: { threadId: MIDNIGHT_SCRIPT.threadId, on } })
+  );
+}
+
+function currentStep() {
+  return MIDNIGHT_SCRIPT.steps[state.msg.step] || null;
+}
+
+function advance() {
+  commit((s) => {
+    s.msg.step += 1;
+  });
+}
+
+function notifyIncoming(step, text) {
+  const threadId = MIDNIGHT_SCRIPT.threadId;
+  const active = chatIsActive(threadId);
+  pushMessage(
+    threadId,
+    { id: `m-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, from: "them", text, at: state.t },
+    { unread: !active }
+  );
+
+  if (!active) {
+    notify({
+      id: "msg-chen",
+      app: "messages",
+      title: "陈默",
+      text,
+      target: { app: "messages", threadId: "chen" },
+      silent: !step.notify
+    });
+  }
+}
+
+function runNext() {
+  if (running) return;
+  if (state.msg.done) return;
+
+  const step = currentStep();
+  if (!step) {
+    finishStory();
+    return;
+  }
+
+  if (step.type === "choice") {
+    running = false;
+    commit((s) => {
+      s.msg.choice = s.msg.step;
+    });
+    return;
+  }
+
+  running = true;
+
+  const exec = () => {
+    if (state.msg.done) {
+      running = false;
+      return;
+    }
+
+    switch (step.type) {
+      case "them":
+        notifyIncoming(step, step.text);
+        advance();
+        running = false;
+        runNext();
+        break;
+
+      case "image":
+        commit((s) => {
+          s.photosUnlocked.dorm = true;
+          s.flags.msgPhoto = true;
+        });
+        {
+          const active = chatIsActive("chen");
+          pushMessage(
+            "chen",
+            {
+              id: `m-${Date.now()}-img`,
+              from: "them",
+              type: "image",
+              photoId: step.photoId,
+              text: "图片",
+              at: state.t
+            },
+            { unread: !active }
+          );
+          if (!active) {
+            notify({
+              id: "msg-chen",
+              app: "messages",
+              title: "陈默",
+              text: "[图片]",
+              target: { app: "messages", threadId: "chen" },
+              silent: true
+            });
+          }
+        }
+        advance();
+        running = false;
+        runNext();
+        break;
+
+      case "system":
+        pushMessage("chen", {
+          id: `m-${Date.now()}-sys`,
+          from: "system",
+          text: step.text,
+          at: state.t
+        });
+        advance();
+        running = false;
+        runNext();
+        break;
+
+      case "typing":
+        typing(true);
+        setTimeout(() => {
+          typing(false);
+          advance();
+          running = false;
+          runNext();
+        }, step.duration || 3000);
+        break;
+
+      case "end":
+        finishStory();
+        break;
+
+      default:
+        advance();
+        running = false;
+        runNext();
+    }
+  };
+
+  const delay = step.type === "typing" ? 400 : step.delay || 1200;
+  timer = setTimeout(exec, delay);
+}
+
+export function startMidnightStory() {
+  if (state.msg.done) return;
+  if (!state.msg.started) {
+    commit((s) => {
+      s.msg.started = true;
+      s.msg.startedAt = s.t;
+      s.msg.step = 0;
+    });
+  }
+  if (running) return;
+  runNext();
+}
+
+export function chooseOption(index) {
+  const stepIndex = state.msg.choice;
+  if (stepIndex == null) return;
+  const step = MIDNIGHT_SCRIPT.steps[stepIndex];
+  if (!step || step.type !== "choice") return;
+  const option = step.options[index];
+  if (!option) return;
+
+  pushMessage("chen", {
+    id: `m-${Date.now()}-me`,
+    from: "me",
+    text: option.reply,
+    at: state.t,
+    status: "delivered"
+  });
+
+  commit((s) => {
+    s.msg.choice = null;
+    s.msg.step = stepIndex + 1;
+  });
+
+  running = true;
+  typing(true);
+  setTimeout(() => {
+    typing(false);
+    pushMessage(
+      "chen",
+      {
+        id: `m-${Date.now()}-r`,
+        from: "them",
+        text: option.response,
+        at: state.t
+      },
+      { unread: !chatIsActive("chen") }
+    );
+    setTimeout(() => {
+      running = false;
+      runNext();
+    }, 900);
+  }, 2100);
+}
+
+function finishStory() {
+  if (state.msg.done) return;
+  commit((s) => {
+    s.msg.done = true;
+    s.msg.running = false;
+    s.msg.choice = null;
+    s.msg.endedAt = s.t;
+  });
+  running = false;
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  scheduleIncomingCall(8000);
+}
+
+export function scheduleIncomingCall(delay = 8000) {
+  if (state.demo.finished || state.demo.callAnswered || state.demo.callDeclined) return;
+  if (callTimer) return;
+
+  callTimer = setTimeout(() => {
+    callTimer = null;
+    if (state.demo.finished || state.demo.callAnswered || state.demo.callDeclined) return;
+    if (isCallActive()) {
+      scheduleIncomingCall(5000);
+      return;
+    }
+    offerIncomingCall();
+  }, delay);
+}
+
+function offerIncomingCall() {
+  const contact = CONTACTS.find((c) => c.id === INCOMING_CALL.contactId);
+  if (!contact) return;
+
+  commit((s) => {
+    s.demo.callOffered = true;
+  });
+
+  startIncomingCall(contact, INCOMING_CALL, {
+    onDecline: () => {
+      commit((s) => {
+        s.demo.callDeclined = true;
+        s.demo.finished = true;
+      });
+      const active = chatIsActive("chen");
+      pushMessage(
+        "chen",
+        {
+          id: `m-${Date.now()}-miss`,
+          from: "them",
+          text: "你为什么不接电话。",
+          at: state.t
+        },
+        { unread: !active }
+      );
+      if (!active) {
+        notify({
+          id: "msg-chen",
+          app: "messages",
+          title: "陈默",
+          text: "你为什么不接电话。",
+          target: { app: "messages", threadId: "chen" },
+          silent: false
+        });
+      }
+    },
+    onEnd: (info) => {
+      if (info.answered) {
+        commit((s) => {
+          s.demo.callAnswered = true;
+          s.demo.finished = true;
+        });
+      }
+    }
+  });
+}
+
+export function resumeStoryOnBoot() {
+  if (state.t >= 1440) {
+    if (!state.msg.started) {
+      startMidnightStory();
+    } else if (!state.msg.done) {
+      runNext();
+    } else if (!state.demo.finished) {
+      scheduleIncomingCall(2500);
+    }
+  }
+}
+
+export function isStoryRunning() {
+  return running;
+}
+
+export function clearStoryTimers() {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  if (callTimer) {
+    clearTimeout(callTimer);
+    callTimer = null;
+  }
+  running = false;
+}

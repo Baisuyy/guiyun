@@ -1,0 +1,461 @@
+// 万寿中学 · 剧情数据
+// 时间 t 为「2025-11-21 00:00」起的绝对分钟数，跨午夜后继续累加。
+
+export const DAY = 1440;
+export const START_T = 21 * 60 + 58;
+export const MIDNIGHT = 24 * 60;
+
+export const META = {
+  startT: START_T,
+  startDateISO: "2025-11-21",
+  school: "万寿区实验中学",
+  carrier: "中国移动",
+  weather: {
+    city: "万寿区",
+    temp: 9,
+    low: 3,
+    high: 10,
+    text: "阴转雾",
+    note: "夜间有雾，能见度较低"
+  },
+  batteryStart: 76,
+  device: {
+    model: "WanPhone X7",
+    os: "WanOS 3.2",
+    android: "Android 15",
+    storage: "128 GB",
+    ram: "8 GB",
+    serial: "W7A2-2511-0407"
+  },
+  schoolInfo: {
+    site: "www.wszx.edu.cn",
+    forum: "bbs.wszx.edu.cn",
+    address: "万寿区文华路17号",
+    phone: "0516-88074000"
+  }
+};
+
+export const MAILS = [
+  {
+    id: "notice",
+    fromName: "总务处",
+    fromAddr: "zwc@wszx.edu.cn",
+    time: 17 * 60 + 32,
+    subject: "周末留宿学生安全提示",
+    snippet: "本周末留宿学生请于22:30前返回宿舍，3号楼、4号楼门禁照常运行。",
+    readDefault: true,
+    avatar: "务",
+    color: "#4d6a88",
+    body: `各位留宿同学：
+
+本周末（11月21日—23日）留宿学生请于22:30前返回宿舍。3号楼、4号楼门禁照常运行，请随身携带校园卡。
+
+夜间如遇突发情况，请联系值班室：内线 8014，或到一楼值班室当面反映。
+
+请各班生活委员于周五晚熄灯前完成留宿名单核对。
+
+总务处
+2025年11月21日`
+  },
+  {
+    id: "net",
+    fromName: "校园网服务中心",
+    fromAddr: "net@wszx.edu.cn",
+    time: 9 * 60 + 10,
+    subject: "本月校园网流量使用提醒",
+    snippet: "您本月套餐流量已使用80%，为避免影响使用，请合理安排。",
+    readDefault: true,
+    avatar: "网",
+    color: "#4b7a62",
+    body: `同学你好：
+
+截至11月21日，你本月校园网套餐流量已使用 80%。宿舍区夜间（23:00—06:00）不限速，但每日 23:30 后需重新登录认证。
+
+如遇网络异常，请先检查是否已连接「WSCampus-Student」，再尝试重新认证。近期机房维护频繁，给你带来的不便敬请谅解。
+
+校园网服务中心
+2025年11月21日`
+  },
+  {
+    id: "oldstudent",
+    fromName: "旧校友",
+    fromAddr: "oldstudent2015@163.com",
+    time: 22 * 60,
+    subject: "你住的那间寝室，以前死过人",
+    snippet: "如果你现在住在3号楼407，请把这封邮件看完。今晚不要睡。",
+    readDefault: false,
+    avatar: "旧",
+    color: "#6d4b4b",
+    anonymous: true,
+    attachments: [
+      {
+        type: "photo",
+        photoId: "seal",
+        name: "3号楼407_封条.jpg",
+        meta: "JPG · 2.1 MB"
+      },
+      {
+        type: "audio",
+        recordingId: "rec2015",
+        name: "REC_20151218_2306.m4a",
+        meta: "M4A · 0:47"
+      }
+    ],
+    body: `周予安同学：
+
+冒昧给你发邮件。我是2015级的学生，比你大很多届。
+如果你现在住在3号楼407，请把下面这些话看完。
+
+2015年12月18日，星期五，407寝室死过一个女生。她叫林夏，高二（7）班。
+第二天学校发的通报说是心源性猝死。但那天晚上，寝室门是从里面反锁的，窗户开着，窗台外面没有脚印。
+她的手机一直没找到。
+
+2016年暑假，学校把男女宿舍楼对调了。你们现在住的3号楼，就是当年的女生楼。
+这不是什么秘密，只是没人愿意提。
+
+今晚不要睡。
+零点以后，如果有人用你室友的号码给你发消息，不要回。
+不管他说什么，都不要回。
+
+我知道这听起来像疯话。
+你可以去学校的旧论坛存档看看，那里还有一点东西：
+
+https://bbs.wszx.edu.cn/archiver/tid-20151218.html
+
+附件是我当年拍的照片。还有一段录音。
+录音不要外放。
+
+——一个还记得的人`
+  }
+];
+
+export const THREADS = [
+  {
+    id: "chen",
+    name: "陈默",
+    subtitle: "舍友 · 3号楼407",
+    avatar: "默",
+    color: "#3f5f83",
+    initial: [
+      { from: "them", text: "明天帮我带个充电宝？", at: 20 * 60 + 12 },
+      { from: "me", text: "行", at: 20 * 60 + 14, status: "delivered" },
+      { from: "them", text: "谢了", at: 20 * 60 + 14 },
+      { from: "them", text: "今晚宿舍就我一个，还挺清静", at: 20 * 60 + 16 }
+    ]
+  },
+  {
+    id: "mom",
+    name: "妈妈",
+    subtitle: "手机",
+    avatar: "妈",
+    color: "#8a5d6a",
+    initial: [
+      { from: "them", text: "到家了吗", at: 19 * 60 + 42 },
+      { from: "me", text: "到了", at: 19 * 60 + 45, status: "delivered" },
+      { from: "them", text: "冰箱里有饺子，自己热一下", at: 19 * 60 + 46 },
+      { from: "them", text: "别睡太晚", at: 21 * 60 + 8 }
+    ]
+  },
+  {
+    id: "cmcc",
+    name: "10086",
+    subtitle: "中国移动",
+    avatar: "移",
+    color: "#2f7a63",
+    initial: [
+      {
+        from: "them",
+        text: "【中国移动】您本月国内通用流量已使用80%，剩余2.4GB。回复CXLL查询详情。",
+        at: 18 * 60 + 3
+      }
+    ]
+  }
+];
+
+export const MIDNIGHT_SCRIPT = {
+  threadId: "chen",
+  steps: [
+    { type: "them", text: "你睡了吗", delay: 1400, notify: true },
+    { type: "them", text: "宿舍里好像有人", delay: 3000 },
+    { type: "them", text: "上铺一直在响", delay: 3000 },
+    { type: "them", text: "你不是回家了吗", delay: 2800 },
+    {
+      type: "choice",
+      options: [
+        {
+          text: "你是不是睡糊涂了",
+          reply: "你是不是睡糊涂了",
+          response: "我醒着。灯打不开。"
+        },
+        {
+          text: "别吓我",
+          reply: "别吓我",
+          response: "我没有吓你。"
+        },
+        {
+          text: "4号床有人？",
+          reply: "4号床有人？",
+          response: "……你怎么知道是4号床。"
+        }
+      ]
+    },
+    { type: "them", text: "整层楼都停电了", delay: 3400 },
+    { type: "them", text: "手机有信号，但消息发不出去", delay: 3200 },
+    { type: "them", text: "我拍了张照片", delay: 2800 },
+    { type: "image", photoId: "dorm", delay: 1800, text: "图片" },
+    { type: "them", text: "你看到了吗", delay: 2600 },
+    { type: "them", text: "被子里，有个人形", delay: 3200 },
+    {
+      type: "choice",
+      options: [
+        {
+          text: "你现在去门口",
+          reply: "你现在去门口",
+          response: "门从外面锁了。"
+        },
+        {
+          text: "别动，我报警",
+          reply: "别动，我报警",
+          response: "打不出去。"
+        },
+        {
+          text: "那不是被子",
+          reply: "那不是被子",
+          response: "……那是什么。"
+        }
+      ]
+    },
+    { type: "them", text: "等等", delay: 2600 },
+    { type: "them", text: "有人在敲我的床板", delay: 2800 },
+    { type: "them", text: "从你的床上", delay: 2400 },
+    { type: "typing", duration: 5600 },
+    { type: "them", text: "别回我", delay: 700 },
+    { type: "them", text: "刚才那些不是我发的", delay: 3200 },
+    { type: "them", text: "我手机一直放在桌上", delay: 3000 },
+    { type: "system", text: "对方撤回了一条消息", delay: 2600 },
+    { type: "them", text: "你手机在谁手里？", delay: 3200 },
+    { type: "end", delay: 1400 }
+  ]
+};
+
+export const CONTACTS = [
+  {
+    id: "chen",
+    name: "陈默",
+    phone: "138 0521 4074",
+    avatar: "默",
+    color: "#3f5f83",
+    note: "舍友"
+  },
+  {
+    id: "mom",
+    name: "妈妈",
+    phone: "139 0518 2236",
+    avatar: "妈",
+    color: "#8a5d6a",
+    note: "家人"
+  },
+  {
+    id: "teacher",
+    name: "周老师",
+    phone: "138 0512 0617",
+    avatar: "周",
+    color: "#5c6b4f",
+    note: "班主任"
+  },
+  {
+    id: "dorm",
+    name: "3号楼值班室",
+    phone: "0516-88074014",
+    avatar: "值",
+    color: "#575f6d",
+    note: "生活老师"
+  },
+  {
+    id: "emergency",
+    name: "紧急呼叫",
+    phone: "110",
+    avatar: "11",
+    color: "#8c3f3a",
+    note: "报警"
+  }
+];
+
+export const INITIAL_CALL_LOGS = [
+  { contactId: "chen", type: "missed", at: 21 * 60 + 34, duration: 0 },
+  { contactId: "mom", type: "outgoing", at: 19 * 60 + 51, duration: 64 },
+  { contactId: "unknown", name: "校园快递", phone: "0516-88074120", type: "missed", at: 16 * 60 + 20, duration: 0 }
+];
+
+export const CALL_SCRIPTS = {
+  chen: {
+    before: {
+      connectAfter: 2400,
+      lines: [
+        { at: 0, text: "喂？" },
+        { at: 2100, text: "在宿舍啊，怎么了？" },
+        { at: 4600, text: "没事我挂了啊，宿管一会儿查房。" }
+      ],
+      endAfter: 6800
+    },
+    busy: {
+      connectAfter: 3200,
+      busy: true,
+      busyText: "您拨打的用户正在通话中，请稍后再拨。"
+    },
+    after: {
+      connectAfter: 5000,
+      missed: true,
+      lines: [{ at: 0, text: "（听筒里只有很轻的呼吸声。）" }],
+      endAfter: 4400
+    }
+  },
+  mom: {
+    connectAfter: 2600,
+    lines: [
+      { at: 0, text: "喂？怎么还没睡？" },
+      { at: 2400, text: "明天中午回来吃饭吗？" },
+      { at: 5000, text: "行了，早点睡。别老看手机。" }
+    ],
+    endAfter: 7200
+  },
+  teacher: {
+    connectAfter: 2600,
+    busy: true,
+    busyText: "您拨打的电话已关机。"
+  },
+  dorm: {
+    connectAfter: 3000,
+    lines: [
+      { at: 0, text: "3号楼值班室。" },
+      { at: 2200, text: "喂？" },
+      { at: 4300, text: "说话。" },
+      { at: 6500, text: "……信号不好，你明天再说。" }
+    ],
+    endAfter: 8600
+  },
+  emergency: {
+    connectAfter: 2200,
+    lines: [
+      { at: 0, text: "您好，110报警服务台。" },
+      { at: 2400, text: "您好？请讲。" },
+      { at: 5400, text: "您所在的位置信号不稳定，请换一个地方再拨。" }
+    ],
+    endAfter: 7600
+  }
+};
+
+export const INCOMING_CALL = {
+  contactId: "chen",
+  lines: [
+    { at: 0, text: "（电流声）" },
+    { at: 1500, text: "……喂？" },
+    { at: 3600, text: "你在家吗？" },
+    { at: 6200, text: "刚才那些不是我发的。" },
+    { at: 8800, text: "我手机一直放在桌上。" },
+    { at: 11600, text: "你那边……怎么这么安静？" },
+    { at: 14200, text: "你身后是谁？" },
+    { at: 17200, text: "（通话中断）" }
+  ],
+  endAfter: 18600
+};
+
+export const PHOTOS = [
+  {
+    id: "campus",
+    src: "./assets/wallpaper.jpg",
+    title: "IMG_20251121_2147.jpg",
+    date: "2025年11月21日 21:47",
+    location: "万寿区实验中学 · 3号楼",
+    album: "相机",
+    note: "回家前在楼下拍的。四楼只亮着407和走廊尽头两扇窗。"
+  },
+  {
+    id: "corridor",
+    src: "./assets/photo-corridor.jpg",
+    title: "IMG_20251114_2312.jpg",
+    date: "2025年11月14日 23:12",
+    location: "3号楼 4层走廊",
+    album: "相机",
+    note: "上周四晚自习后回寝室。走廊尽头的灯，那天是亮的。"
+  },
+  {
+    id: "seal",
+    src: "./assets/photo-seal.jpg",
+    title: "3号楼407_封条.jpg",
+    date: "2015年12月19日 06:47",
+    location: "3号楼 4层",
+    album: "邮件",
+    lockedUntil: "mail",
+    note: "旧校友发来的附件。照片里的门牌被人擦过，只剩下一道浅浅的“407”。封条上的日期已经看不清了。"
+  },
+  {
+    id: "dorm",
+    src: "./assets/photo-dorm.jpg",
+    title: "IMG_20251122_0003.jpg",
+    date: "2025年11月22日 00:03",
+    location: "位置信息已清除",
+    album: "信息",
+    lockedUntil: "msg",
+    note: "陈默发来的照片。你放大看了很久，靠窗的下铺，被子确实鼓着。那是你的床。"
+  }
+];
+
+export const RECORDINGS = [
+  {
+    id: "chat1114",
+    title: "寝室夜聊",
+    date: "2025年11月14日 23:12",
+    duration: 38,
+    source: "本机录音",
+    transcript: [
+      { at: 0, text: "[椅子拖动声]" },
+      { at: 6, who: "陈默", text: "下周你回家吗？" },
+      { at: 12, who: "我", text: "回。" },
+      { at: 18, who: "陈默", text: "那我自己留校。" },
+      { at: 26, text: "[笑声]" },
+      { at: 32, who: "陈默", text: "你那个床板晚上老响，要不你跟人换一下。" }
+    ]
+  },
+  {
+    id: "rec2015",
+    title: "REC_20151218_2306",
+    date: "2015年12月18日 23:06",
+    duration: 47,
+    source: "邮件附件 · 旧校友",
+    lockedUntil: "mail",
+    note: "文件备注：从旧手机云端备份恢复。音轨有剪辑痕迹。",
+    transcript: [
+      { at: 0, text: "[录音开始，环境很安静]" },
+      { at: 5, who: "林夏", text: "你们谁把门锁了？" },
+      { at: 10, who: "赵敏", text: "不是我。" },
+      { at: 15, who: "林夏", text: "门把手在动。" },
+      { at: 21, text: "[三下敲门声]" },
+      { at: 27, who: "林夏", text: "别出声。" },
+      { at: 33, text: "[床板响]" },
+      { at: 38, who: "林夏", text: "4号床不是没人吗？" },
+      { at: 43, text: "[录音中断]" }
+    ]
+  }
+];
+
+export const NOTES = [
+  {
+    id: "n1",
+    title: "充电器",
+    date: "2025年11月21日 21:12",
+    body: "明天回学校记得带充电器。\n还有，陈默要的充电宝。"
+  },
+  {
+    id: "n2",
+    title: "407",
+    date: "2025年11月15日 00:41",
+    body: "4号床的床板背面刻着一行字：\n2015.12.18。\n\n像是用圆规划上去的。要不要问一下陈默？"
+  },
+  {
+    id: "n3",
+    title: "梦",
+    date: "2025年11月8日 03:12",
+    body: "又梦见走廊尽头有人站着。\n醒过来的时候，手机屏幕是亮的，停在拨号界面。\n号码没拨出去。"
+  }
+];

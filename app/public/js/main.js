@@ -1,0 +1,427 @@
+import {
+  state,
+  subscribe,
+  commit,
+  mailUnreadCount,
+  msgUnreadCount,
+  clearNotifications,
+  resetAll
+} from "./core/store.js";
+import {
+  registerApps,
+  initRouter,
+  openApp,
+  closeApp,
+  currentAppId
+} from "./core/router.js";
+import { startClock, onMinute, jumpTo } from "./core/clock.js";
+import {
+  notify,
+  setNotificationOpenHandler,
+  bindNotificationList,
+  bindHeadsUp,
+  notificationCardHTML,
+  hideHeadsUp
+} from "./core/notify.js";
+import { startMidnightStory, resumeStoryOnBoot } from "./core/messageRunner.js";
+import { initAudio } from "./core/audio.js";
+import { icon, appIconHTML, APP_META, HOME_GRID, DOCK } from "./ui/icons.js";
+import { formatClock, formatDateCN } from "./core/util.js";
+import { toast } from "./ui/toast.js";
+import { URLS } from "./data/site.js";
+import { META } from "./data/story.js";
+
+import { mailApp } from "./apps/mail.js";
+import { messagesApp } from "./apps/messages.js";
+import { phoneApp } from "./apps/phone.js";
+import { browserApp } from "./apps/browser.js";
+import { photosApp } from "./apps/photos.js";
+import { notesApp } from "./apps/notes.js";
+import { recorderApp } from "./apps/recorder.js";
+import { settingsApp } from "./apps/settings.js";
+import { weatherApp } from "./apps/weather.js";
+
+const $ = (id) => document.getElementById(id);
+
+let locked = true;
+let shadeOpen = false;
+let renderQueued = false;
+let touchStartY = null;
+
+const TILES = [
+  { key: "wifi", icon: "wifi", label: "WLAN" },
+  { key: "bluetooth", icon: "bluetooth", label: "蓝牙" },
+  { key: "data", icon: "data", label: "移动数据" },
+  { key: "airplane", icon: "airplane", label: "飞行模式" }
+];
+
+function signalBars(count, className) {
+  return `<span class="${className}" aria-hidden="true">${[1, 2, 3, 4]
+    .map((i) => `<i class="${i <= count ? "on" : ""}"></i>`)
+    .join("")}</span>`;
+}
+
+function currentSignal() {
+  if (state.settings.airplane) return 0;
+  return Math.max(0, Math.min(4, state.signal));
+}
+
+function renderStatus() {
+  $("sb-time").textContent = formatClock(state.t);
+
+  const signal = currentSignal();
+  const showData = state.settings.data && !state.settings.airplane;
+  const showWifi = state.settings.wifi && !state.flags.netDown && !state.settings.airplane;
+  const battery = Math.max(0, Math.min(100, state.battery));
+
+  const parts = [];
+  parts.push(signalBars(signal, "sb-signal"));
+  if (showData) parts.push('<span class="sb-5g">5G</span>');
+  if (showWifi) parts.push(`<span class="sb-wifi">${icon("wifi")}</span>`);
+  parts.push(
+    `<span class="sb-battery"><span class="battery-shell"><span class="battery-fill${
+      battery <= 20 ? " low" : ""
+    }" style="width:${battery}%"></span></span><span>${battery}%</span></span>`
+  );
+  $("sb-icons").innerHTML = parts.join("");
+}
+
+function renderLock() {
+  if (!locked) return;
+  $("lock-clock").textContent = formatClock(state.t);
+  $("lock-date").textContent = formatDateCN(state.t);
+  $("lock-weather").textContent = `万寿区 · ${META.weather.temp}° ${META.weather.text}`;
+
+  const signal = currentSignal();
+  $("lock-signal").innerHTML = [1, 2, 3, 4]
+    .map((i) => `<i style="opacity:${i <= signal ? 1 : 0.24}"></i>`)
+    .join("");
+
+  const recent = state.notifications.slice(0, 4);
+  $("lock-notifications").innerHTML = recent
+    .map((n) => notificationCardHTML(n, "lock"))
+    .join("");
+}
+
+function badgeHTML(id) {
+  let count = 0;
+  if (id === "mail") count = mailUnreadCount();
+  else if (id === "messages") count = msgUnreadCount();
+  if (!count) return "";
+  return `<span class="app-badge">${count > 99 ? "99+" : count}</span>`;
+}
+
+function appItemHTML(id, dock = false) {
+  const meta = APP_META[id];
+  if (!meta) return "";
+  return `<button class="app-item" data-app="${id}" aria-label="${meta.name}">
+    ${appIconHTML(id)}
+    ${badgeHTML(id)}
+    ${dock ? "" : `<span class="app-label">${meta.name}</span>`}
+  </button>`;
+}
+
+function renderHome() {
+  $("home-date").textContent = formatDateCN(state.t);
+  $("home-time").textContent = formatClock(state.t);
+  $("home-temp").textContent = `${META.weather.temp}°`;
+  $("home-weather").textContent = META.weather.text;
+
+  $("home-grid").innerHTML = HOME_GRID.map((id) => appItemHTML(id)).join("");
+  $("home-dock").innerHTML = DOCK.map((id) => appItemHTML(id, true)).join("");
+}
+
+function tileOn(key) {
+  if (key === "wifi") return state.settings.wifi && !state.settings.airplane;
+  if (key === "bluetooth") return state.settings.bluetooth;
+  if (key === "data") return state.settings.data && !state.settings.airplane;
+  if (key === "airplane") return state.settings.airplane;
+  return false;
+}
+
+function renderShade() {
+  $("shade-date").textContent = formatDateCN(state.t);
+  $("shade-time").textContent = formatClock(state.t);
+
+  $("quick-tiles").innerHTML = TILES.map(
+    (t) =>
+      `<button class="quick-tile${tileOn(t.key) ? " on" : ""}" data-tile="${t.key}">
+        <span class="qt-icon">${icon(t.icon)}</span>
+        <span class="qt-label">${t.label}</span>
+      </button>`
+  ).join("");
+
+  const list = state.notifications;
+  $("shade-notifications").innerHTML = list.length
+    ? list.map((n) => notificationCardHTML(n, "shade")).join("")
+    : '<div class="shade-empty">没有通知</div>';
+
+  const network = state.settings.airplane
+    ? "无服务"
+    : state.flags.netDown
+      ? "信号弱"
+      : "5G";
+  $("shade-footer-time").textContent = `中国移动 · ${network}`;
+}
+
+function renderAll() {
+  renderStatus();
+  renderHome();
+  renderLock();
+  if (shadeOpen) renderShade();
+}
+
+function scheduleRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    renderAll();
+  });
+}
+
+function unlock(then) {
+  if (!locked) {
+    if (typeof then === "function") then();
+    return;
+  }
+  locked = false;
+  initAudio();
+
+  const lockScreen = $("lock-screen");
+  const homeScreen = $("home-screen");
+  homeScreen.hidden = false;
+  lockScreen.classList.add("is-unlocking");
+
+  setTimeout(() => {
+    lockScreen.hidden = true;
+    lockScreen.classList.remove("is-unlocking");
+    if (!currentAppId()) document.body.dataset.scene = "home";
+    renderAll();
+    if (typeof then === "function") then();
+  }, 330);
+}
+
+function openShade() {
+  hideHeadsUp();
+  shadeOpen = true;
+  renderShade();
+  $("shade").hidden = false;
+}
+
+function closeShade() {
+  shadeOpen = false;
+  $("shade").hidden = true;
+}
+
+function launchApp(id) {
+  initAudio();
+  hideHeadsUp();
+  if (id === "forum") openApp("browser", { url: URLS.forumHome });
+  else openApp(id);
+}
+
+function handleTarget(target) {
+  if (!target) return;
+  if (shadeOpen) closeShade();
+  hideHeadsUp();
+
+  const { app, ...params } = target;
+  const go = () => {
+    if (app) openApp(app, params);
+  };
+  if (locked) unlock(go);
+  else go();
+}
+
+function toggleTile(key) {
+  initAudio();
+
+  if (key === "wifi") {
+    if (!state.settings.wifi && state.flags.netDown) {
+      toast("WLAN 无法连接");
+      return;
+    }
+    commit((s) => {
+      s.settings.wifi = !s.settings.wifi;
+      if (s.settings.wifi) s.settings.airplane = false;
+    });
+  } else if (key === "bluetooth") {
+    commit((s) => {
+      s.settings.bluetooth = !s.settings.bluetooth;
+    });
+  } else if (key === "data") {
+    commit((s) => {
+      s.settings.data = !s.settings.data;
+      if (s.settings.data) s.settings.airplane = false;
+    });
+  } else if (key === "airplane") {
+    commit((s) => {
+      s.settings.airplane = !s.settings.airplane;
+      if (s.settings.airplane) {
+        s.settings.wifi = false;
+        s.settings.data = false;
+      }
+    });
+  }
+
+  renderAll();
+}
+
+function fireMail() {
+  commit((s) => {
+    s.fired.mail = true;
+  });
+  notify({
+    id: "mail-oldstudent",
+    app: "mail",
+    appName: "邮件",
+    title: "旧校友",
+    text: "你住的那间寝室，以前死过人",
+    target: { app: "mail", mailId: "oldstudent" },
+    vibratePattern: [30, 60, 30]
+  });
+}
+
+function fireMidnight() {
+  commit((s) => {
+    s.fired.midnight = true;
+    s.flags.netDown = true;
+    s.signal = 1;
+    s.settings.wifi = false;
+  });
+
+  const screen = $("screen");
+  screen.classList.add("flicker");
+  setTimeout(() => screen.classList.remove("flicker"), 1200);
+
+  notify({
+    id: "wifi-lost",
+    app: "settings",
+    appName: "系统",
+    title: "WLAN 已断开",
+    text: "「WSCampus-Student」连接已丢失",
+    target: { app: "settings", view: "wifi" },
+    vibratePattern: [40, 80, 40]
+  });
+
+  setTimeout(() => {
+    if (!state.msg.started) startMidnightStory();
+  }, 2200);
+}
+
+function checkEvents() {
+  if (state.t >= 22 * 60 && !state.fired.mail) fireMail();
+  if (state.t >= 1440 && !state.fired.midnight) fireMidnight();
+}
+
+function bindUI() {
+  $("lock-hint").addEventListener("click", () => unlock());
+
+  $("lock-screen").addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartY = e.touches[0] ? e.touches[0].clientY : null;
+    },
+    { passive: true }
+  );
+  $("lock-screen").addEventListener(
+    "touchend",
+    (e) => {
+      const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : 0;
+      if (touchStartY != null && touchStartY - endY > 46) unlock();
+      touchStartY = null;
+    },
+    { passive: true }
+  );
+
+  $("home-screen").addEventListener("click", (e) => {
+    const item = e.target.closest("[data-app]");
+    if (item) launchApp(item.dataset.app);
+  });
+
+  $("statusbar").addEventListener("click", () => {
+    if (shadeOpen) closeShade();
+    else openShade();
+  });
+
+  $("shade-close").addEventListener("click", closeShade);
+  $("shade-scrim").addEventListener("click", closeShade);
+
+  $("quick-tiles").addEventListener("click", (e) => {
+    const tile = e.target.closest("[data-tile]");
+    if (tile) toggleTile(tile.dataset.tile);
+  });
+
+  $("clear-notifications").addEventListener("click", () => {
+    clearNotifications();
+    toast("通知已清除");
+  });
+
+  $("gesture-home").addEventListener("click", () => {
+    hideHeadsUp();
+    if (shadeOpen) {
+      closeShade();
+      return;
+    }
+    if (currentAppId()) {
+      closeApp();
+      return;
+    }
+    if (locked) unlock();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (shadeOpen) closeShade();
+    else if (currentAppId()) closeApp();
+  });
+
+  document.addEventListener("pointerdown", () => initAudio(), { passive: true });
+}
+
+function boot() {
+  registerApps([
+    mailApp,
+    messagesApp,
+    phoneApp,
+    browserApp,
+    photosApp,
+    notesApp,
+    recorderApp,
+    settingsApp,
+    weatherApp
+  ]);
+
+  initRouter();
+  setNotificationOpenHandler(handleTarget);
+  bindHeadsUp();
+  bindNotificationList($("lock-notifications"));
+  bindNotificationList($("shade-notifications"));
+  bindUI();
+
+  document.body.dataset.scene = "lock";
+  $("lock-screen").hidden = false;
+  $("home-screen").hidden = true;
+
+  subscribe(scheduleRender);
+  renderAll();
+
+  checkEvents();
+  resumeStoryOnBoot();
+
+  onMinute(checkEvents);
+  startClock();
+
+  window.__arg = {
+    state,
+    jumpTo,
+    openApp,
+    startMidnightStory,
+    notify,
+    unlock,
+    reset: resetAll
+  };
+}
+
+boot();

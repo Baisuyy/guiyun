@@ -1,0 +1,174 @@
+import { state, commit } from "../core/store.js";
+import { back as routerBack } from "../core/router.js";
+import { icon } from "../ui/icons.js";
+import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
+import { confirmDialog } from "../ui/dialog.js";
+import { toast } from "../ui/toast.js";
+
+let hostEl = null;
+let view = { type: "list" };
+let noteId = null;
+
+function nowLabel() {
+  return `${formatDateFull(state.t)} ${formatClock(state.t)}`;
+}
+
+function renderList() {
+  const notes = state.notes;
+  const rows = notes
+    .map(
+      (n) => `<button class="note-row" data-note="${n.id}">
+        <div class="note-title">${escapeHTML(n.title || "新备忘录")}</div>
+        <div class="note-date">${escapeHTML(n.date)}</div>
+        <div class="note-snippet">${escapeHTML((n.body || "").replace(/\n/g, " "))}</div>
+      </button>`
+    )
+    .join("");
+
+  hostEl.innerHTML = `<div class="app notes-app">
+    <header class="app-header">
+      <h1>备忘录</h1>
+      <div class="spacer"></div>
+      <button class="header-btn" data-act="search" aria-label="搜索">${icon("search")}</button>
+      <button class="header-btn" data-act="new" aria-label="新建">${icon("plus")}</button>
+    </header>
+    <div class="app-body">
+      <div class="notes-list">${rows || '<div class="empty-state">没有备忘录。</div>'}</div>
+    </div>
+  </div>`;
+  view = { type: "list" };
+  noteId = null;
+}
+
+function findNote(id) {
+  return state.notes.find((n) => n.id === id);
+}
+
+function renderDetail(id) {
+  const note = findNote(id);
+  if (!note) {
+    renderList();
+    return;
+  }
+  noteId = id;
+  view = { type: "detail" };
+
+  hostEl.innerHTML = `<div class="app notes-app">
+    <div class="sub-header">
+      <button class="header-btn back" data-act="back">${icon("back")}</button>
+      <div class="sub-title">备忘录</div>
+      <button class="header-btn" data-act="delete" aria-label="删除">${icon("trash")}</button>
+    </div>
+    <div class="app-body">
+      <div class="note-detail">
+        <div class="note-detail-date">${escapeHTML(note.date)}</div>
+        <input class="note-detail-title" id="note-title" value="${escapeHTML(note.title)}" placeholder="标题" autocomplete="off">
+        <textarea class="note-detail-body" id="note-body" placeholder="开始输入…">${escapeHTML(
+          note.body
+        )}</textarea>
+      </div>
+    </div>
+  </div>`;
+
+  const titleEl = hostEl.querySelector("#note-title");
+  const bodyEl = hostEl.querySelector("#note-body");
+
+  const save = () => {
+    const title = titleEl.value;
+    const body = bodyEl.value;
+    commit((s) => {
+      const n = s.notes.find((x) => x.id === id);
+      if (!n) return;
+      n.title = title;
+      n.body = body;
+      n.date = nowLabel();
+    });
+  };
+
+  titleEl.addEventListener("input", save);
+  bodyEl.addEventListener("input", save);
+}
+
+function createNote() {
+  const id = `n-${Date.now()}`;
+  commit((s) => {
+    s.notes.unshift({
+      id,
+      title: "新备忘录",
+      date: nowLabel(),
+      body: ""
+    });
+  });
+  renderDetail(id);
+  setTimeout(() => {
+    const title = hostEl?.querySelector("#note-title");
+    if (title) {
+      title.focus();
+      title.select();
+    }
+  }, 120);
+}
+
+function onAct(act) {
+  if (act === "back") {
+    renderList();
+    return;
+  }
+  if (act === "new") {
+    createNote();
+    return;
+  }
+  if (act === "search") {
+    toast("搜索备忘录");
+    return;
+  }
+  if (act === "delete" && noteId) {
+    const id = noteId;
+    confirmDialog({
+      title: "删除备忘录？",
+      message: "此备忘录将被删除，且无法恢复。",
+      confirmText: "删除",
+      danger: true
+    }).then((ok) => {
+      if (!ok) return;
+      commit((s) => {
+        s.notes = s.notes.filter((n) => n.id !== id);
+      });
+      renderList();
+      toast("已删除");
+    });
+  }
+}
+
+export const notesApp = {
+  id: "notes",
+  name: "备忘录",
+  theme: "light",
+  mount(host, params = {}) {
+    hostEl = host;
+    renderList();
+
+    const onClick = (e) => {
+      const act = e.target.closest("[data-act]");
+      if (act) {
+        onAct(act.dataset.act);
+        return;
+      }
+      const row = e.target.closest("[data-note]");
+      if (row) renderDetail(row.dataset.note);
+    };
+    host.addEventListener("click", onClick);
+
+    if (params.noteId) {
+      setTimeout(() => renderDetail(params.noteId), 80);
+    }
+
+    return () => {
+      host.removeEventListener("click", onClick);
+      hostEl = null;
+    };
+  },
+  navigate(params = {}) {
+    if (params.noteId) renderDetail(params.noteId);
+  }
+};

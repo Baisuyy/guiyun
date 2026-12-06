@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07090d">
+  <meta name="format-detection" content="telephone=no,email=no,address=no">
+  <title>万寿区实验中学</title>
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/system.css">
+  <link rel="stylesheet" href="./css/apps.css">
+  <link rel="stylesheet" href="./css/web.css">
+</head>
+<body>
+  <div id="device">
+    <div id="screen">
+      <div id="wallpaper" class="wallpaper" aria-hidden="true"></div>
+
+      <div id="statusbar" class="statusbar">
+        <div class="sb-left">
+          <span id="sb-time">21:58</span>
+          <span id="sb-carrier" class="sb-carrier" hidden>中国移动</span>
+        </div>
+        <div class="sb-right" id="sb-icons"></div>
+      </div>
+
+      <div id="stage" class="stage">
+        <section id="lock-screen" class="lock-screen" aria-label="锁屏">
+          <div class="lock-top">
+            <div class="lock-status">
+              <span class="lock-carrier">中国移动</span>
+              <span class="lock-signal" id="lock-signal"></span>
+            </div>
+            <div class="lock-clock" id="lock-clock">21:58</div>
+            <div class="lock-date" id="lock-date">11月21日 周五</div>
+            <div class="lock-weather" id="lock-weather">万寿区 · 9° 阴转雾</div>
+          </div>
+          <div class="lock-notifications" id="lock-notifications"></div>
+          <div class="lock-bottom">
+            <div class="lock-hint" id="lock-hint">
+              <span class="lock-chevron"></span>
+              <span>上滑解锁</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="home-screen" class="home-screen" aria-label="桌面" hidden>
+          <div class="home-widget">
+            <div class="widget-left">
+              <div class="widget-date" id="home-date">11月21日 周五</div>
+              <div class="widget-time" id="home-time">21:58</div>
+            </div>
+            <div class="widget-right">
+              <div class="widget-temp" id="home-temp">9°</div>
+              <div class="widget-weather" id="home-weather">阴转雾</div>
+              <div class="widget-city">万寿区</div>
+            </div>
+          </div>
+          <div class="home-grid" id="home-grid"></div>
+          <div class="home-dock" id="home-dock"></div>
+          <div class="home-pages"><span class="page-dot active"></span></div>
+        </section>
+
+        <section id="app-screen" class="app-screen" aria-label="应用" hidden></section>
+      </div>
+
+      <div id="nav-gesture" class="nav-gesture">
+        <button id="gesture-home" class="gesture-pill" aria-label="返回桌面"></button>
+      </div>
+
+      <div id="heads-up" class="heads-up-host" hidden></div>
+
+      <div id="shade" class="shade" hidden>
+        <div class="shade-sheet">
+          <div class="shade-head">
+            <div>
+              <div class="shade-date" id="shade-date">11月21日 周五</div>
+              <div class="shade-time" id="shade-time">21:58</div>
+            </div>
+            <button class="shade-close" id="shade-close" aria-label="收起">收起</button>
+          </div>
+          <div class="quick-tiles" id="quick-tiles"></div>
+          <div class="brightness-row">
+            <span class="brightness-icon"></span>
+            <div class="brightness-track"><span id="brightness-fill" style="width:72%"></span></div>
+          </div>
+          <div class="shade-notifications" id="shade-notifications"></div>
+          <div class="shade-foot">
+            <button id="clear-notifications">清除全部</button>
+            <span id="shade-footer-time">中国移动 · 5G</span>
+          </div>
+        </div>
+        <div class="shade-scrim" id="shade-scrim"></div>
+      </div>
+
+      <div id="overlay-root" class="overlay-root"></div>
+      <div id="toast" class="toast" hidden></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

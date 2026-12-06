@@ -1,0 +1,28 @@
+{
+  "appName": "万寿中学：午夜来信",
+  "packageName": "com.wanshou.midnight",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "projectType": "NODEJS",
+  "websiteUrl": "",
+  "iconPath": "",
+  "splashImagePath": "",
+  "webSourcePath": "app",
+  "entryFileName": "server.js",
+  "packagingMode": "COMPILE",
+  "resourceMode": "BUNDLED_ASSETS",
+  "nativeModuleEnabled": false,
+  "nativeModuleAbis": [
+    "arm64-v8a"
+  ],
+  "nativeModuleLanguage": "C",
+  "nativeSimpleProtectionEnabled": false,
+  "enablePackageProtection": false,
+  "protectionOptions": "[]",
+  "startupPerformanceMode": "BALANCED",
+  "createTime": 1796535046714,
+  "createDate": "2026-12-06 13:30:46",
+  "lastModified": 1796535048987,
+  "generatedBy": "VisioDroid Studio",
+  "id": "4834ee76-85d7-4f67-b3ae-51a298d08a83"
+}
