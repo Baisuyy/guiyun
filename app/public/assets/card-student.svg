@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#23405f"/>
+      <stop offset="0.55" stop-color="#2f5578"/>
+      <stop offset="1" stop-color="#1b3149"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" rx="22" fill="url(#bg)"/>
+  <rect width="640" height="400" rx="22" fill="url(#sheen)"/>
+  <circle cx="575" cy="55" r="130" fill="#ffffff" opacity="0.045"/>
+  <circle cx="80" cy="370" r="150" fill="#000000" opacity="0.12"/>
+
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <g transform="translate(34,30)">
+      <rect width="42" height="42" rx="8" fill="#f0e6d2"/>
+      <text x="21" y="29" text-anchor="middle" font-size="22" font-weight="700" fill="#23405f">万</text>
+      <text x="56" y="19" font-size="17" font-weight="600" fill="#f4f7fa" letter-spacing="2">万寿区实验中学</text>
+      <text x="56" y="37" font-size="9" fill="#a9bfd4" letter-spacing="2.4">WANSHOU EXPERIMENTAL MIDDLE SCHOOL</text>
+    </g>
+
+    <text x="34" y="105" font-size="10.5" fill="#9db6cc" letter-spacing="3">CAMPUS CARD · 校园卡</text>
+
+    <g transform="translate(34,124)">
+      <rect width="118" height="150" rx="8" fill="#dfe6ed"/>
+      <circle cx="59" cy="54" r="27" fill="#b8c4cf"/>
+      <path d="M18 128c5-30 22-45 41-45s36 15 41 45z" fill="#b8c4cf"/>
+      <rect x="12" y="136" width="94" height="5" rx="2.5" fill="#c8d2db"/>
+    </g>
+
+    <g transform="translate(176,130)">
+      <text x="0" y="24" font-size="25" font-weight="600" fill="#ffffff">周予安</text>
+      <text x="0" y="48" font-size="10" fill="#a9bfd4" letter-spacing="1.2">ZHOU YU'AN</text>
+      <text x="0" y="82" font-size="11" fill="#c6d6e5">2025级（5）班</text>
+      <text x="0" y="105" font-size="11" fill="#c6d6e5">学号　2025030711</text>
+      <text x="0" y="128" font-size="11" fill="#c6d6e5">有效期　2025.08 — 2029.06</text>
+    </g>
+
+    <g transform="translate(34,306)">
+      <rect x="0" y="0" width="572" height="1" fill="#ffffff" opacity="0.18"/>
+      <g transform="translate(0,18)" fill="#dce8f2" opacity="0.85">
+        <rect x="0" width="2" height="34"/><rect x="5" width="1" height="34"/>
+        <rect x="9" width="3" height="34"/><rect x="15" width="1" height="34"/>
+        <rect x="19" width="2" height="34"/><rect x="24" width="4" height="34"/>
+        <rect x="31" width="1" height="34"/><rect x="35" width="2" height="34"/>
+        <rect x="40" width="1" height="34"/><rect x="44" width="3" height="34"/>
+        <rect x="50" width="2" height="34"/><rect x="55" width="1" height="34"/>
+        <rect x="59" width="4" height="34"/><rect x="66" width="2" height="34"/>
+        <rect x="71" width="1" height="34"/><rect x="75" width="3" height="34"/>
+        <rect x="81" width="2" height="34"/><rect x="86" width="1" height="34"/>
+        <rect x="90" width="4" height="34"/><rect x="97" width="2" height="34"/>
+        <rect x="102" width="1" height="34"/><rect x="106" width="3" height="34"/>
+        <rect x="112" width="2" height="34"/><rect x="117" width="1" height="34"/>
+        <rect x="121" width="4" height="34"/><rect x="128" width="2" height="34"/>
+        <rect x="133" width="1" height="34"/><rect x="137" width="3" height="34"/>
+        <rect x="143" width="2" height="34"/><rect x="148" width="1" height="34"/>
+      </g>
+      <text x="572" y="42" text-anchor="end" font-size="9" fill="#9db6cc">NO. 2025030711</text>
+    </g>
+  </g>
+</svg>

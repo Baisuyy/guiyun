@@ -210,6 +210,29 @@ https://blog.sina.com.cn/linxia2015
 ——赵敏`
   },
   {
+    id: "staffcode",
+    fromName: "统一身份认证",
+    fromAddr: "no-reply@wszx.edu.cn",
+    timeFlag: "staffCodeAt",
+    requiresFlag: "staffCodeSent",
+    subject: "【万寿中学】教工账号密码重置验证码",
+    snippet: "您正在重置教工账号 QDH-004 的密码，验证码 407121，10 分钟内有效。",
+    readDefault: false,
+    avatar: "认",
+    color: "#3d5f86",
+    body: `钱德海老师：
+
+您正在重置万寿区实验中学统一身份认证教工账号（QDH-004）的密码。
+
+验证码：407121
+有效期：10 分钟。
+
+如非本人操作，请忽略本邮件，并联系信息中心（内线 8014）。
+
+统一身份认证中心
+2025年11月22日`
+  },
+  {
     id: "anon",
     fromName: "（无发件人）",
     fromAddr: "postmaster@[127.0.0.1]",
@@ -544,6 +567,15 @@ export const PHOTOS = [
     note: "上周四晚自习后回寝室。走廊尽头的灯，那天是亮的。"
   },
   {
+    id: "studentCard",
+    src: "./assets/card-student.svg",
+    title: "校园卡_周予安.svg",
+    date: "2025年8月30日",
+    location: "卡包",
+    album: "文件",
+    note: "校园卡正面。学号 2025030711，2025级（5）班。照片是入学时拍的。"
+  },
+  {
     id: "seal",
     src: "./assets/photo-seal.jpg",
     title: "3号楼407_封条.jpg",
@@ -732,6 +764,12 @@ export const NOTES = [
     date: "2025年11月22日 00:57",
     body: "2015年12月18日 22:40，3号楼四层线路检修，全层停电。\n23:10，四层西侧安全出口由外锁闭。\n00:20，巡查记录：杂物间门反锁，无人应答。\n\n次日 06:20，407 寝室发现学生林夏死亡。\n\n两处地点对不上。\n她为什么会在四层，记录里没有写。\n中间那七个小时，也没有人写进记录。",
     requiresFlag: "evidenceRead"
+  },
+  {
+    id: "n12",
+    title: "身份证复印件",
+    date: "2025年11月21日 21:40",
+    body: "姓名：周予安\n学号：2025030711\n公民身份号码：320303200703121807\n签发机关：万寿区公安局\n有效期限：2025.08.30-2035.08.30\n\n背面有一行铅笔字：\n“门户初始密码＝身份证后六位。”"
   }
 ];
 
@@ -803,12 +841,32 @@ export const CASE = {
     "你只知道一件事：407的四号床，2015年空着。先把能看的都看一遍，再决定要不要回去。",
   objectives: [
     "读完赵敏的第一封邮件",
+    "登录校园门户",
+    "进入总务处后台",
     "解开 407_资料.zip",
     "确认她最后去的地方",
     "决定是否回学校"
   ],
   clues: [
     { id: "mail1", label: "读完第一封邮件", flag: "readEmail", hint: "收件箱 · 关于3号楼407" },
+    {
+      id: "studentPortal",
+      label: "登录学生校园门户",
+      flag: "studentLoggedIn",
+      hint: "官网 · 校园门户 · 学号与身份证后六位"
+    },
+    {
+      id: "staffPortal",
+      label: "进入总务处后台",
+      flag: "staffLoggedIn",
+      hint: "教工入口 · 工号 QDH-004 · 邮件验证码"
+    },
+    {
+      id: "archiveExport",
+      label: "导出工程档案",
+      flag: "archiveExported",
+      hint: "总务处后台 · 导出工程档案"
+    },
     { id: "zip", label: "解开 407_资料.zip", flag: "zipUnlocked", hint: "文件管理 · 密码在邮件里" },
     { id: "evidence", label: "查看验收单原始件", flag: "evidenceRead", hint: "文件管理 · 解压后的文件" },
     { id: "floor", label: "确认四层平面图", flag: "floorplanRead", hint: "文件管理 · 四层平面图" },

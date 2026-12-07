@@ -27,7 +27,13 @@ export const URLS = {
   forumNovel: "https://bbs.wszx.edu.cn/thread-20251119.html",
   novelHome: "https://www.wandianzw.com/book/40371/",
   novelChapter: (n) => `https://www.wandianzw.com/book/40371/${n}.html`,
-  wanso: "https://m.wanso.com/s"
+  wanso: "https://m.wanso.com/s",
+  portal: "https://portal.wszx.edu.cn/",
+  portalStaff: "https://portal.wszx.edu.cn/staff",
+  portalForgot: "https://portal.wszx.edu.cn/staff/forgot",
+  studentHome: "https://portal.wszx.edu.cn/student/home",
+  staffHome: "https://portal.wszx.edu.cn/staff/home",
+  staffAcceptance: "https://portal.wszx.edu.cn/staff/acceptance"
 };
 
 const link = (url, text, cls = "") =>
@@ -41,6 +47,7 @@ const officialNav = (active) => {
     ["notice", URLS.schoolNotice, "通知公告"],
     ["party", "https://www.wszx.edu.cn/party/", "党群工作"],
     ["edu", "https://www.wszx.edu.cn/edu/", "教育教学"],
+    ["portal", URLS.portal, "校园门户"],
     ["forum", URLS.forumHome, "校园论坛"]
   ];
   return `<nav class="off-nav"><div class="web-wrap">${items
@@ -224,7 +231,7 @@ export const officialGymNews = () =>
     "我校体育馆加固改造工程通过验收",
     "来源：总务处　发布时间：2015-12-17　浏览：892",
     `<p class="off-lead">12月17日下午，区教育局、区住建局联合验收组对我校体育馆加固改造工程进行竣工验收。学校分管副校长赵广利、总务处主任钱德海及施工、监理单位代表参加验收。</p>
-     <p>体育馆建于1994年，西侧看台及屋面结构存在老化问题。本次加固工程于2015年7月开工，总投资286万元，主要施工内容包括看台梁柱加固、屋面防水及消防设施更新。施工单位为万寿建工集团有限公司。</p>
+     <p>体育馆建于1994年，西侧看台及屋面结构存在老化问题。本次加固工程于2015年7月开工，总投资286万元，主要施工内容包括看台梁柱加固、屋面防水及消防设施更新。施工单位为万寿建工集团有限公司。项目编号：2015-JG-1218。</p>
      <p>验收组听取了建设、施工、监理三方汇报，查阅了工程资料，并到现场抽查了梁柱截面与消防通道。验收组认为，工程资料基本齐全，施工质量符合设计要求，同意通过验收。</p>
      <p>赵广利副校长表示，学校将以此为契机，进一步加强校舍安全管理，为师生提供更加安全的学习生活环境。</p>
      <p class="off-sign">万寿区实验中学　总务处<br>2015年12月17日</p>
@@ -1715,6 +1722,281 @@ export const oldDiag = () =>
     </div>
   </div>`;
 
+// ---------------- campus portal ----------------
+
+const portalShell = (inner) => `
+<div class="web-page portal-page">
+  <header class="portal-top">
+    <div class="portal-wrap">
+      <span>万寿区实验中学 · 统一身份认证</span>
+      <span>校园门户</span>
+    </div>
+  </header>
+  <main class="portal-main">
+    <div class="portal-wrap">${inner}</div>
+  </main>
+  <footer class="portal-footer">
+    <div class="portal-wrap">信息中心维护 · 内线 8014 · 仅限校内网络访问</div>
+  </footer>
+</div>`;
+
+const portalError = (msg) =>
+  msg ? `<div class="portal-error">${escapeText(msg)}</div>` : "";
+
+const portalLogin = (flags = {}) => `
+${portalShell(`
+  <section class="portal-card">
+    <div class="portal-card-hd">
+      <h1 class="portal-title">统一身份认证</h1>
+      <p class="portal-sub">WANSHOU UNIFIED IDENTITY</p>
+      <div class="portal-tabs">
+        <span class="portal-tab on">学生登录</span>
+        ${link(URLS.portalStaff, "教工登录", "portal-tab")}
+      </div>
+    </div>
+    <form class="portal-form" data-web-login="student">
+      ${portalError(flags.portalError)}
+      <label class="portal-field">学号
+        <input name="uid" inputmode="numeric" autocomplete="username" placeholder="请输入学号">
+      </label>
+      <label class="portal-field">密码
+        <input name="pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
+      </label>
+      <p class="portal-hint">初始密码为身份证号后 6 位。首次登录后请及时修改。</p>
+      <button class="portal-btn" type="submit">登 录</button>
+    </form>
+    <div class="portal-links">
+      <span>2025级新生统一认证</span>
+      <span>忘记密码请联系辅导员</span>
+    </div>
+  </section>
+  <p class="portal-footnote">本系统仅用于住宿、成绩与一卡通查询。请勿在公共设备上保存密码。</p>
+`)}`;
+
+const studentPortal = (flags = {}) => {
+  if (!flags.studentLoggedIn) {
+    return portalShell(`
+      <section class="portal-card">
+        <div class="portal-dash">
+          <h1 class="portal-title">无权访问</h1>
+          <p class="portal-hint">请先登录学生账号。</p>
+          <p class="portal-note">${link(URLS.portal, "返回登录")}</p>
+        </div>
+      </section>`);
+  }
+  return portalShell(`
+    <section class="portal-card">
+      <div class="portal-dash">
+        <div class="portal-user">
+          <span class="portal-avatar">周</span>
+          <div><b>周予安</b><span>2025级（5）班 · 学号 2025030711</span></div>
+        </div>
+        <div class="portal-grid">
+          <div class="portal-stat"><span>宿舍</span><b>3号楼 407</b></div>
+          <div class="portal-stat"><span>床位</span><b>4号床</b></div>
+          <div class="portal-stat"><span>入住</span><b>2025-08-30</b></div>
+          <div class="portal-stat"><span>辅导员</span><b>周老师</b></div>
+        </div>
+        <div class="portal-panel">
+          <h3>通知 · 3号楼四层封闭检修</h3>
+          <p>3号楼四层自 11 月 24 日起封闭检修，施工期间禁止学生进入。四层原器材室物品已转移，请勿逗留。</p>
+          <p class="portal-sign">总务处 钱德海 · 工号 QDH-004 · 内线 8014</p>
+        </div>
+        <div class="portal-panel">
+          <h3>一卡通</h3>
+          <table class="portal-table">
+            <tr><td>最近消费</td><td>2025-11-21 18:22 · 第二食堂 · ¥12.50</td></tr>
+            <tr><td>卡片状态</td><td>正常</td></tr>
+            <tr><td>挂失</td><td>未挂失</td></tr>
+          </table>
+        </div>
+        <p class="portal-note">${link(URLS.portalStaff, "教工入口")}</p>
+      </div>
+    </section>`);
+};
+
+const staffPortal = (flags = {}) => {
+  if (flags.staffLoggedIn) return staffDashboard(flags);
+  if (flags.staffStage === "code") return staffCodePage(flags);
+  if (flags.staffStage === "reset") return staffResetPage(flags);
+
+  return portalShell(`
+    <section class="portal-card">
+      <div class="portal-card-hd">
+        <h1 class="portal-title">教工统一身份认证</h1>
+        <p class="portal-sub">STAFF ACCESS · 总务处 / 信息中心</p>
+        <div class="portal-tabs">
+          ${link(URLS.portal, "学生登录", "portal-tab")}
+          <span class="portal-tab on">教工登录</span>
+        </div>
+      </div>
+      <form class="portal-form" data-web-login="staff">
+        ${portalError(flags.staffError)}
+        <label class="portal-field">工号
+          <input name="uid" autocomplete="username" placeholder="例：QDH-004">
+        </label>
+        <label class="portal-field">密码
+          <input name="pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
+        </label>
+        <p class="portal-hint">教工账号为工号。首次登录请先通过“忘记密码”完成重置。</p>
+        <button class="portal-btn" type="submit">登 录</button>
+      </form>
+      <div class="portal-links">
+        ${link(URLS.portalForgot, "忘记密码")}
+        <span>内线 8014</span>
+      </div>
+    </section>`);
+};
+
+const staffForgot = (flags = {}) => portalShell(`
+  <section class="portal-card">
+    <div class="portal-card-hd">
+      <h1 class="portal-title">找回教工密码</h1>
+      <p class="portal-sub">身份验证 · 第一步</p>
+    </div>
+    <form class="portal-form" data-web-login="staffForgot">
+      ${portalError(flags.staffForgotError)}
+      <p class="portal-hint">请回答账号绑定的安全问题。答案区分大小写，可省略空格。</p>
+      <label class="portal-field">安全问题：2015 年体育馆加固改造工程的项目编号是？
+        <input name="answer" autocomplete="off" placeholder="格式：2015-JG-XXXX">
+      </label>
+      <button class="portal-btn" type="submit">下一步</button>
+    </form>
+    <div class="portal-links">
+      ${link(URLS.portalStaff, "返回登录")}
+      <span>内线 8014</span>
+    </div>
+  </section>`);
+
+const staffCodePage = (flags = {}) => portalShell(`
+  <section class="portal-card">
+    <div class="portal-card-hd">
+      <h1 class="portal-title">输入验证码</h1>
+      <p class="portal-sub">身份验证 · 第二步</p>
+    </div>
+    <form class="portal-form" data-web-login="staffCode">
+      ${portalError(flags.staffCodeError)}
+      <p class="portal-hint">验证码已发送至 <b>zwc@wszx.edu.cn</b>。请打开邮件查看，10 分钟内有效。</p>
+      <label class="portal-field">验证码
+        <input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字">
+      </label>
+      <button class="portal-btn" type="submit">验 证</button>
+    </form>
+    <div class="portal-links">
+      ${link(URLS.portalForgot, "重新验证")}
+      <span>没收到？检查垃圾邮件</span>
+    </div>
+  </section>`);
+
+const staffResetPage = (flags = {}) => portalShell(`
+  <section class="portal-card">
+    <div class="portal-card-hd">
+      <h1 class="portal-title">设置新密码</h1>
+      <p class="portal-sub">身份验证 · 第三步</p>
+    </div>
+    <form class="portal-form" data-web-login="staffReset">
+      ${portalError(flags.staffResetError)}
+      <label class="portal-field">新密码
+        <input name="pwd" type="password" autocomplete="new-password" placeholder="至少 8 位，含字母和数字">
+      </label>
+      <label class="portal-field">确认新密码
+        <input name="pwd2" type="password" autocomplete="new-password" placeholder="再次输入">
+      </label>
+      <p class="portal-hint">重置后该账号将立即生效。</p>
+      <button class="portal-btn" type="submit">完成重置</button>
+    </form>
+    <div class="portal-links">
+      ${link(URLS.portalStaff, "返回登录")}
+      <span>QDH-004</span>
+    </div>
+  </section>`);
+
+const staffDashboard = (flags = {}) => portalShell(`
+  <section class="portal-card">
+    <div class="portal-dash">
+      <div class="portal-user">
+        <span class="portal-avatar">钱</span>
+        <div><b>钱德海</b><span>总务处 · 工号 QDH-004 · 管理员</span></div>
+      </div>
+      <div class="portal-panel">
+        <h3>体育馆加固工程 · 2015-JG-1218</h3>
+        <table class="portal-table">
+          <tr><td>施工单位</td><td>万寿建工集团有限公司</td></tr>
+          <tr><td>项目负责人</td><td>钱德海</td></tr>
+          <tr><td>监理</td><td>赵广利</td></tr>
+          <tr><td>验收日期</td><td>2015-12-17</td></tr>
+          <tr><td>验收结论</td><td><b class="portal-red">合格</b>（纸质原件与扫描件不一致）</td></tr>
+        </table>
+        <p class="portal-note">${link(URLS.staffAcceptance, "查看验收单扫描件")}</p>
+      </div>
+      <div class="portal-panel">
+        <h3>2015-12-18 值班记录</h3>
+        <ul class="portal-timeline">
+          <li><b>22:40</b>3号楼四层线路检修，全层停电。</li>
+          <li><b>23:06</b>四层西侧通道机离线。</li>
+          <li><b>23:10</b>四层安全出口由外锁闭。</li>
+          <li><b>23:40</b>校医到达 3 号楼。</li>
+          <li><b>00:20</b>巡查：杂物间门反锁，无人应答。</li>
+          <li><b>06:20</b>407 寝室发现学生林夏死亡。</li>
+        </ul>
+      </div>
+      <div class="portal-panel">
+        <h3>3号楼四层封楼申请</h3>
+        <p>申请人：钱德海　日期：2015-12-19　理由：线路老化，存在安全隐患。</p>
+        <p class="portal-sign">审批状态：已通过（赵广利）</p>
+      </div>
+      <div class="portal-panel">
+        <h3>账号操作日志</h3>
+        <table class="portal-table">
+          <tr><td>2015-12-18 23:04</td><td>登录成功 · 3号楼四层 · 172.16.4.7</td></tr>
+          <tr><td>2015-12-18 23:12</td><td>导出：2015-JG-1218.pdf</td></tr>
+          <tr><td>2015-12-19 00:12</td><td>登录成功 · 总务处办公室</td></tr>
+        </table>
+        <p class="portal-note portal-red">注意：23:04 的登录位置不在总务处办公室。</p>
+      </div>
+      <div class="portal-actions">
+        <button class="portal-action primary" data-staff-action="export">导出工程档案</button>
+        <button class="portal-action" data-staff-action="publish">公开档案</button>
+        <button class="portal-action danger" data-staff-action="delete">删除记录</button>
+      </div>
+      <p class="portal-note">${
+        flags.archiveExported
+          ? "已导出：2015-JG-1218.zip（密码 1218）· 可在文件管理中查看"
+          : "导出后将生成加密压缩包，密码为事件日期。"
+      }</p>
+    </div>
+  </section>`);
+
+const staffAcceptance = (flags = {}) => {
+  if (!flags.staffLoggedIn) return staffPortal(flags);
+  return portalShell(`
+    <section class="portal-card">
+      <div class="portal-dash">
+        <h1 class="portal-title portal-title-sm">体育馆加固工程验收单</h1>
+        <p class="portal-sub">扫描件 · 2015-12-17 16:20</p>
+        <img class="portal-scan" src="./assets/doc-acceptance.svg" alt="验收单扫描件">
+        <table class="portal-table portal-table-spaced">
+          <tr><td>项目编号</td><td>2015-JG-1218</td></tr>
+          <tr><td>施工单位</td><td>万寿建工集团有限公司</td></tr>
+          <tr><td>项目负责人</td><td>钱德海（QDH-004）</td></tr>
+          <tr><td>监理</td><td>赵广利</td></tr>
+          <tr><td>验收结论</td><td>合格</td></tr>
+          <tr><td>备注</td><td>钢筋检测报告缺失；签字日期早于验收会一天。</td></tr>
+        </table>
+        <p class="portal-note">${link(URLS.staffHome, "返回后台")}</p>
+      </div>
+    </section>`);
+};
+
+const portalMissing = () => portalShell(`
+  <section class="portal-card">
+    <div class="portal-dash">
+      <h1 class="portal-title">页面不存在</h1>
+      <p class="portal-hint">该页面可能已被删除或权限不足。</p>
+      <p class="portal-note">${link(URLS.portal, "返回统一身份认证")}</p>
+    </div>
+  </section>`);
+
 // ---------------- router ----------------
 
 export function normalizeUrl(raw) {
@@ -1841,6 +2123,37 @@ export function resolveWeb(rawUrl, state = {}) {
     }
 
     return { url, title, kind: "official", html: page };
+  }
+
+  if (host === "portal.wszx.edu.cn") {
+    const flags = state.flags || {};
+    let page = null;
+    let title = "统一身份认证";
+
+    if (path === "/" || path === "/index.html" || path === "") {
+      page = flags.studentLoggedIn ? studentPortal(flags) : portalLogin(flags);
+      title = "统一身份认证 · 学生";
+    } else if (path === "/student/home" || path === "/student/home/") {
+      page = studentPortal(flags);
+      title = "校园门户 · 学生";
+    } else if (path === "/staff" || path === "/staff/") {
+      page = staffPortal(flags);
+      title = "教工统一身份认证";
+    } else if (path === "/staff/forgot" || path === "/staff/forgot/") {
+      page = staffForgot(flags);
+      title = "找回教工密码";
+    } else if (path === "/staff/home" || path === "/staff/home/") {
+      page = flags.staffLoggedIn ? staffDashboard(flags) : staffPortal(flags);
+      title = "总务处后台";
+    } else if (path === "/staff/acceptance" || path === "/staff/acceptance/") {
+      page = staffAcceptance(flags);
+      title = "工程验收单";
+    } else {
+      page = portalMissing();
+      title = "页面不存在";
+    }
+
+    return { url, title, kind: "portal", html: page };
   }
 
   if (host === "m.wanso.com") {

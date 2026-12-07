@@ -8,7 +8,7 @@ let unsub = null;
 let viewer = null;
 let lastSignature = "";
 
-const ORDER = ["dorm", "campus", "corridor", "seal", "acceptance"];
+const ORDER = ["dorm", "campus", "corridor", "studentCard", "seal", "acceptance"];
 
 function isUnlocked(photo) {
   if (!photo.lockedUntil) return true;

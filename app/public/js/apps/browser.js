@@ -5,8 +5,10 @@ import {
 } from "../data/site.js";
 import { state, commit } from "../core/store.js";
 import { jumpTo } from "../core/clock.js";
+import { notify } from "../core/notify.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
+import { showEnding } from "../ui/ending.js";
 
 let hostEl = null;
 let history = [{ url: null, title: "新标签页" }];
@@ -192,7 +194,7 @@ function navigate(rawUrl, { push = true, delay = 360 } = {}) {
 
   loadingTimer = setTimeout(() => {
     if (token !== navToken) return;
-    const page = resolveWeb(url, { netDown: isOffline() });
+    const page = resolveWeb(url, { netDown: isOffline(), flags: state.flags });
     loadingTimer = null;
 
     if (push) {
@@ -233,7 +235,9 @@ function goBack() {
   if (hIndex <= 0) return;
   hIndex -= 1;
   const item = history[hIndex];
-  current = item.url ? resolveWeb(item.url, { netDown: isOffline() }) : null;
+  current = item.url
+    ? resolveWeb(item.url, { netDown: isOffline(), flags: state.flags })
+    : null;
   renderPage(current);
 }
 
@@ -241,7 +245,9 @@ function goForward() {
   if (hIndex >= history.length - 1) return;
   hIndex += 1;
   const item = history[hIndex];
-  current = item.url ? resolveWeb(item.url, { netDown: isOffline() }) : null;
+  current = item.url
+    ? resolveWeb(item.url, { netDown: isOffline(), flags: state.flags })
+    : null;
   renderPage(current);
 }
 
@@ -275,7 +281,148 @@ function closeLightbox() {
   }
 }
 
+const STAFF_CODE = "407121";
+
+function authFail(flag, message, url) {
+  commit((s) => {
+    s.flags[flag] = message;
+  });
+  navigate(url, { push: false, delay: 80 });
+}
+
+function handleAuthSubmit(form) {
+  const data = new FormData(form);
+  const kind = form.dataset.webLogin;
+
+  if (kind === "student") {
+    const uid = String(data.get("uid") || "").trim();
+    const pwd = String(data.get("pwd") || "").trim();
+    if (uid === "2025030711" && pwd === "121807") {
+      commit((s) => {
+        s.flags.studentLoggedIn = true;
+        s.flags.studentLoginAt = s.t;
+        s.flags.portalError = "";
+      });
+      navigate(URLS.studentHome, { push: true, delay: 200 });
+    } else {
+      authFail("portalError", "学号或密码错误。初始密码为身份证号后 6 位。", URLS.portal);
+    }
+    return;
+  }
+
+  if (kind === "staff") {
+    const uid = String(data.get("uid") || "").trim().toUpperCase();
+    if (uid !== "QDH-004") {
+      authFail("staffError", "工号不存在，请核对工号。", URLS.portalStaff);
+      return;
+    }
+    authFail(
+      "staffError",
+      "该账号尚未设置密码。请点击“忘记密码”，通过安全问题重置。",
+      URLS.portalStaff
+    );
+    return;
+  }
+
+  if (kind === "staffForgot") {
+    const answer = String(data.get("answer") || "")
+      .toUpperCase()
+      .replace(/[\s\-_]/g, "");
+    if (answer === "2015JG1218") {
+      commit((s) => {
+        s.flags.staffCodeSent = true;
+        s.flags.staffCodeAt = s.t;
+        s.flags.staffStage = "code";
+        s.flags.staffForgotError = "";
+      });
+      notify({
+        id: "mail-staffcode",
+        app: "mail",
+        appName: "邮件",
+        title: "统一身份认证",
+        text: "教工账号密码重置验证码已发送",
+        target: { app: "mail", mailId: "staffcode" },
+        vibratePattern: [30, 60, 30]
+      });
+      navigate(URLS.portalStaff, { push: true, delay: 200 });
+    } else {
+      authFail(
+        "staffForgotError",
+        "项目编号不正确。可在校园新闻《体育馆加固改造工程通过验收》中查到。",
+        URLS.portalForgot
+      );
+    }
+    return;
+  }
+
+  if (kind === "staffCode") {
+    const code = String(data.get("code") || "").replace(/\D/g, "");
+    if (code === STAFF_CODE) {
+      commit((s) => {
+        s.flags.staffStage = "reset";
+        s.flags.staffCodeError = "";
+      });
+      navigate(URLS.portalStaff, { push: true, delay: 180 });
+    } else {
+      authFail("staffCodeError", "验证码错误。请打开邮件查看最新的 6 位验证码。", URLS.portalStaff);
+    }
+    return;
+  }
+
+  if (kind === "staffReset") {
+    const pwd = String(data.get("pwd") || "");
+    const pwd2 = String(data.get("pwd2") || "");
+    if (pwd.length < 8 || !/[A-Za-z]/.test(pwd) || !/\d/.test(pwd)) {
+      authFail("staffResetError", "密码至少 8 位，且需要同时包含字母和数字。", URLS.portalStaff);
+      return;
+    }
+    if (pwd !== pwd2) {
+      authFail("staffResetError", "两次输入的密码不一致。", URLS.portalStaff);
+      return;
+    }
+    commit((s) => {
+      s.flags.staffLoggedIn = true;
+      s.flags.staffStage = "home";
+      s.flags.staffPasswordSet = true;
+      s.flags.staffError = "";
+      s.flags.staffResetError = "";
+    });
+    navigate(URLS.staffHome, { push: true, delay: 200 });
+  }
+}
+
+function handleStaffAction(action) {
+  if (action === "export") {
+    commit((s) => {
+      s.flags.archiveExported = true;
+      s.flags.evidenceRead = true;
+      s.photosUnlocked.acceptance = true;
+    });
+    toast("已导出 2015-JG-1218.zip 到文件管理");
+    navigate(URLS.staffHome, { push: false, delay: 100 });
+    return;
+  }
+  if (action === "publish") {
+    if (!state.flags.archiveExported) {
+      toast("请先导出工程档案");
+      return;
+    }
+    showEnding("archive");
+    return;
+  }
+  if (action === "delete") {
+    showEnding("complicit");
+  }
+}
+
 function handleSubmit(e) {
+  const auth = e.target.closest("[data-web-login]");
+  if (auth) {
+    e.preventDefault();
+    handleAuthSubmit(auth);
+    return;
+  }
+
   const form = e.target.closest("[data-web-search]");
   if (!form) return;
   e.preventDefault();
@@ -383,6 +530,13 @@ export const browserApp = {
       const actEl = e.target.closest("[data-act]");
       if (actEl) {
         onAct(actEl.dataset.act);
+        return;
+      }
+
+      const staffAction = e.target.closest("[data-staff-action]");
+      if (staffAction) {
+        e.preventDefault();
+        handleStaffAction(staffAction.dataset.staffAction);
         return;
       }
 
