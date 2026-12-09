@@ -7,6 +7,7 @@ import { toast } from "../ui/toast.js";
 import { PHOTOS } from "../data/story.js";
 import { showEnding } from "../ui/ending.js";
 import { startExplore } from "../ui/explore.js";
+import { cloudLog } from "../core/cloud.js";
 
 let view = { type: "list", mailId: null };
 let unsub = null;
@@ -208,6 +209,7 @@ function renderCompose(to = "", subject = "") {
 
 function onChoice(id) {
   if (!view.mailId) return;
+  cloudLog("mail-choice", { mail: view.mailId, choice: id });
   commit((s) => {
     s.flags[`mail_choice_${view.mailId}`] = id;
     s.flags[`choice_${id}`] = true;
@@ -245,6 +247,8 @@ function render() {
 function openMail(mailId) {
   const mail = visibleMails().find((m) => m.id === mailId);
   if (!mail) return;
+
+  cloudLog("mail-open", { mail: mailId });
 
   if (!state.mailRead[mailId]) {
     markMailRead(mailId);

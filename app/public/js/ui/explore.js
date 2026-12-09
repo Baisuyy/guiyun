@@ -3,6 +3,7 @@ import { showEnding } from "./ending.js";
 import { icon } from "./icons.js";
 import { toast } from "./toast.js";
 import { formatClock } from "../core/util.js";
+import { cloudLog } from "../core/cloud.js";
 
 let overlay = null;
 let step = "door";
@@ -119,6 +120,7 @@ function endWith(id) {
 }
 
 function choose(id) {
+  cloudLog("explore-choice", { choice: id, step });
   if (id === "open") {
     step = "cabinet";
   } else if (id === "photo") {
@@ -203,6 +205,7 @@ function render() {
 
 export function startExplore() {
   if (overlay) return;
+  cloudLog("explore-start", { t: state.t });
   const root = document.getElementById("overlay-root") || document.body;
   overlay = document.createElement("div");
   overlay.className = "explore-overlay";

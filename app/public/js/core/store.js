@@ -7,6 +7,13 @@ import {
   INITIAL_CALL_LOGS
 } from "../data/story.js";
 import { formatDateCN, formatClock } from "./util.js";
+import {
+  cloudLog,
+  cloudSaveSlot,
+  cloudDeleteSlot,
+  cloudFetchSlots,
+  cloudFetchSave
+} from "./cloud.js";
 
 const SAVE_KEY = "wszx_phone_save_v1";
 const SLOT_PREFIX = "wszx_phone_slot_v1_";
@@ -106,6 +113,8 @@ export const state = loadState();
 
 const listeners = new Set();
 let saveTimer = null;
+let cloudTimer = null;
+let lastCloudAuto = 0;
 let isResetting = false;
 
 export function subscribe(fn) {
@@ -141,12 +150,25 @@ function saveRaw() {
   } catch {
     /* storage may be unavailable */
   }
+  if (cloudTimer) return;
+  const now = Date.now();
+  if (now - lastCloudAuto < 60000) return;
+  lastCloudAuto = now;
+  cloudTimer = setTimeout(() => {
+    cloudTimer = null;
+    cloudSaveSlot("auto", { savedAt: Date.now(), label: slotLabel(state), state });
+  }, 4000);
 }
 
 export function commit(mutator) {
+  const beforeFlags = { ...state.flags };
   mutator(state);
   emit();
   persist();
+  const unlocked = Object.keys(state.flags).filter(
+    (key) => !beforeFlags[key] && state.flags[key]
+  );
+  if (unlocked.length) cloudLog("unlock", { keys: unlocked });
 }
 
 export function setFlag(key, value = true) {
@@ -266,6 +288,8 @@ export function saveSlot(i) {
   } catch {
     return null;
   }
+  cloudSaveSlot(i, payload);
+  cloudLog("save-slot", { slot: i, label: payload.label });
   return payload;
 }
 
@@ -276,6 +300,7 @@ export function loadSlot(i) {
     const data = JSON.parse(raw);
     if (!data?.state || data.state.v !== SAVE_VERSION) return false;
     localStorage.setItem(SAVE_KEY, JSON.stringify(data.state));
+    cloudLog("load-slot", { slot: i });
     location.reload();
     return true;
   } catch {
@@ -289,12 +314,51 @@ export function deleteSlot(i) {
   } catch {
     /* ignore */
   }
+  cloudDeleteSlot(i);
+  cloudLog("delete-slot", { slot: i });
+}
+
+/** 启动时从云端拉取本地缺失的存档；没有本机主存档时恢复云端自动存档。 */
+export async function restoreCloudSaves() {
+  if (sessionStorage.getItem("wszx_cloud_restored") === "1") return;
+  const remote = await cloudFetchSlots();
+  if (!remote.length) return;
+
+  let restored = false;
+  try {
+    if (!localStorage.getItem(SAVE_KEY)) {
+      const auto = await cloudFetchSave("auto");
+      if (auto?.state && auto.state.v === SAVE_VERSION) {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(auto.state));
+        restored = true;
+      }
+    }
+    for (let i = 0; i < SLOT_COUNT; i += 1) {
+      if (localStorage.getItem(slotKey(i))) continue;
+      const item = await cloudFetchSave(String(i));
+      if (item?.state) {
+        localStorage.setItem(
+          slotKey(i),
+          JSON.stringify({ savedAt: item.savedAt, label: item.label, state: item.state })
+        );
+        restored = true;
+      }
+    }
+  } catch {
+    return;
+  }
+
+  sessionStorage.setItem("wszx_cloud_restored", "1");
+  if (restored) location.reload();
 }
 
 export function resetAll() {
   isResetting = true;
   clearTimeout(saveTimer);
   saveTimer = null;
+  clearTimeout(cloudTimer);
+  cloudTimer = null;
+  cloudLog("reset-all", { t: state.t });
   try {
     localStorage.removeItem(SAVE_KEY);
     for (let i = 0; i < SLOT_COUNT; i += 1) localStorage.removeItem(slotKey(i));

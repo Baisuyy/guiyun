@@ -10,9 +10,29 @@ import { formatDateFull, formatClock, escapeHTML } from "../core/util.js";
 import { confirmDialog } from "../ui/dialog.js";
 import { toast } from "../ui/toast.js";
 import { playClick } from "../core/audio.js";
+import { cloudFetchLogs, cloudDeviceId } from "../core/cloud.js";
 
 let hostEl = null;
 let view = "main";
+let logItems = null;
+
+const EVENT_LABEL = {
+  "session-start": "启动",
+  "app-open": "打开应用",
+  "mail-open": "读邮件",
+  "mail-choice": "邮件选择",
+  "sms-send": "发送短信",
+  unlock: "解锁线索",
+  "save-slot": "存入存档",
+  "load-slot": "读取存档",
+  "delete-slot": "删除存档",
+  "auto-save": "自动云端存档",
+  "explore-start": "进入四层",
+  "explore-choice": "四层选择",
+  ending: "触发结局",
+  error: "异常",
+  "reset-all": "清除本机"
+};
 
 const realInfo = (() => {
   const ua = navigator.userAgent || "";
@@ -229,10 +249,10 @@ function mainView() {
     <div class="settings-group">
       ${row({
         act: "saves",
-        iconName: "storage",
+        iconName: "cloud",
         color: "blue",
-        name: "存档与读档",
-        value: "3 个槽位"
+        name: "云端存档",
+        value: "自动同步 · 3 个槽位"
       })}
     </div>
 
@@ -571,22 +591,26 @@ function requestLocation() {
 
 function savesView() {
   const slots = Array.from({ length: SLOT_COUNT }, (_, i) => slotInfo(i));
-  return `${header("存档与读档", true)}
+  return `${header("云端存档", true)}
   <div class="app-body">
     <div class="settings-group" style="margin-top:14px;">
       <div class="save-auto">
-        <b>自动存档</b>
-        <span>${formatDateFull(state.t)} ${formatClock(state.t)} · 每次操作后自动保存</span>
+        <b>自动云端存档</b>
+        <span>${formatDateFull(state.t)} ${formatClock(state.t)} · 操作后自动同步</span>
+      </div>
+      <div class="save-auto">
+        <b>同步设备</b>
+        <span>${escapeHTML(cloudDeviceId().slice(0, 18))}…</span>
       </div>
       ${slots
         .map(
           (s) => `<div class="save-slot">
             <div class="save-slot-main">
-              <div class="save-slot-title">存档 ${s.index + 1}</div>
+              <div class="save-slot-title">云端存档 ${s.index + 1}</div>
               <div class="save-slot-sub">${s.exists ? escapeHTML(s.label) : "空"}</div>
             </div>
             <div class="save-slot-actions">
-              <button data-act="saveSlot${s.index}">存入</button>
+              <button data-act="saveSlot${s.index}">上传</button>
               <button data-act="loadSlot${s.index}"${s.exists ? "" : " disabled"}>读取</button>
               <button data-act="delSlot${s.index}"${s.exists ? "" : " disabled"}>删除</button>
             </div>
@@ -594,8 +618,54 @@ function savesView() {
         )
         .join("")}
     </div>
-    <div class="settings-note">读取存档会立即回到该时间点。清除本机会同时删除所有存档。</div>
+    <div class="settings-note">存档会同时写入本机与云端。清除本机数据不会删除云端记录，重新打开时可以从云端恢复。</div>
   </div>`;
+}
+
+function logTime(ms) {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(
+    d.getSeconds()
+  ).padStart(2, "0")}`;
+}
+
+function logsView() {
+  const items = logItems;
+  return `${header("云端操作日志", true)}
+  <div class="app-body">
+    ${
+      items === null
+        ? '<div class="empty-state">正在读取云端日志…</div>'
+        : items.length
+          ? `<div class="settings-group" style="margin-top:14px;">
+              ${items
+                .slice()
+                .reverse()
+                .map((entry) => {
+                  const label = EVENT_LABEL[entry.event] || entry.event;
+                  const detail = entry.detail ? JSON.stringify(entry.detail) : "";
+                  return `<div class="setting-row">
+                    <span class="setting-main">
+                      <span class="setting-name">${escapeHTML(label)}</span>
+                      <span class="setting-sub">${escapeHTML(detail.slice(0, 140))}</span>
+                    </span>
+                    <span class="setting-value">${logTime(entry.at)}</span>
+                  </div>`;
+                })
+                .join("")}
+            </div>`
+          : '<div class="empty-state">云端还没有记录。</div>'
+    }
+    <div class="settings-note">这里记录本机在云端服务器上的操作，用于调试与排查问题。</div>
+  </div>`;
+}
+
+async function openCloudLogs() {
+  logItems = null;
+  view = "logs";
+  render();
+  logItems = await cloudFetchLogs(120);
+  if (view === "logs") render();
 }
 
 function devView() {
@@ -611,7 +681,8 @@ function devView() {
       ${row({ act: "devResetExplore", iconName: "refresh", color: "gray", name: "重置四层探索状态", value: "调试" })}
       ${row({ act: "devAbsence", iconName: "clock", color: "red", name: "预览久未回复结局", value: "缺席" })}
       ${row({ act: "devResetPerms", iconName: "shield", color: "gray", name: "重置权限状态", value: "调试" })}
-      ${row({ act: "saves", iconName: "storage", color: "blue", name: "存档与读档", value: "3 个槽位" })}
+      ${row({ act: "saves", iconName: "cloud", color: "blue", name: "云端存档", value: "3 个槽位" })}
+      ${row({ act: "devLogs", iconName: "notes", color: "gray", name: "云端操作日志", value: "查看" })}
       ${row({ act: "devReset", iconName: "refresh", color: "red", name: "清除本机数据", sub: "进度、存档与设置" })}
     </div>
     <div class="settings-group-title">结局预览</div>
@@ -633,6 +704,7 @@ function devView() {
       <p>本作为虚构的互动叙事作品。万寿区实验中学、万寿建工及所有人物、事件均为虚构，与任何真实学校、单位或个人无关。</p>
       <p>作品包含闪烁画面、突发音效与惊悚内容，建议在光线充足的环境下体验；有光敏性癫痫或心脏不适者请勿游玩。</p>
       <p>“读取真实设备信息”仅在本地展示，不会上传服务器；相机与定位权限由系统管理，拒绝授权不影响主要流程。</p>
+      <p>云端存档与操作日志会发送到本作的服务器，仅用于保存进度和调试，不包含密码等敏感输入。</p>
       <p>请勿模仿作品中任何行为。素材仅用于非商业演示。</p>
     </div>
   </div>`;
@@ -647,6 +719,7 @@ function render() {
   else if (view === "network") body = networkView();
   else if (view === "permissions") body = permissionsView();
   else if (view === "saves") body = savesView();
+  else if (view === "logs") body = logsView();
   else if (view === "dev") body = devView();
   else body = mainView();
 
@@ -655,7 +728,7 @@ function render() {
 
 function onAct(act) {
   if (act === "back") {
-    view = "main";
+    view = view === "logs" ? "dev" : "main";
     render();
     return;
   }
@@ -717,13 +790,17 @@ function onAct(act) {
     render();
     return;
   }
+  if (act === "devLogs") {
+    openCloudLogs();
+    return;
+  }
 
   const slotAct = act.match(/^(save|load|del)Slot(\d)$/);
   if (slotAct) {
     const index = Number(slotAct[2]);
     if (slotAct[1] === "save") {
       saveSlot(index);
-      toast(`已存入存档 ${index + 1}`);
+      toast(`已上传云端存档 ${index + 1}`);
       render();
     } else if (slotAct[1] === "load") {
       if (!loadSlot(index)) toast("存档不可用");

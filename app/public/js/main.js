@@ -6,7 +6,8 @@ import {
   mailUnreadCount,
   msgUnreadCount,
   clearNotifications,
-  resetAll
+  resetAll,
+  restoreCloudSaves
 } from "./core/store.js";
 import {
   registerApps,
@@ -25,6 +26,7 @@ import {
   hideHeadsUp
 } from "./core/notify.js";
 import { startMidnightStory, resumeStoryOnBoot } from "./core/messageRunner.js";
+import { installErrorLogging, cloudLog } from "./core/cloud.js";
 import { ensureNotificationPermission } from "./core/permissions.js";
 import { startIncomingCall } from "./ui/call.js";
 import { startExplore } from "./ui/explore.js";
@@ -613,6 +615,8 @@ function bindUI() {
 }
 
 function boot() {
+  installErrorLogging();
+  cloudLog("session-start", { t: state.t, scene: document.body.dataset.scene || "" });
   registerApps([
     mailApp,
     messagesApp,
@@ -645,6 +649,7 @@ function boot() {
 
   checkEvents();
   resumeStoryOnBoot();
+  restoreCloudSaves();
 
   onMinute(checkEvents);
   startClock();

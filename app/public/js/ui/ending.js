@@ -1,5 +1,6 @@
 import { ENDINGS } from "../data/endings.js";
 import { commit } from "../core/store.js";
+import { cloudLog } from "../core/cloud.js";
 import { el } from "../core/util.js";
 
 let current = null;
@@ -7,6 +8,8 @@ let current = null;
 export function showEnding(id) {
   const ending = ENDINGS[id];
   if (!ending) return null;
+
+  cloudLog("ending", { id });
 
   commit((s) => {
     s.endings[id] = true;

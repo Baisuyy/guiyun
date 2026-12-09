@@ -1,3 +1,5 @@
+import { cloudLog } from "./cloud.js";
+
 const apps = new Map();
 let current = null;
 let unmount = null;
@@ -34,6 +36,11 @@ function appHost() {
 export function openApp(id, params = {}) {
   const app = apps.get(id);
   if (!app) return;
+
+  cloudLog("app-open", {
+    app: id,
+    target: params.threadId || params.mailId || params.url || ""
+  });
 
   if (current === id) {
     if (typeof app.navigate === "function") app.navigate(params);

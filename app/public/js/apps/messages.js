@@ -23,6 +23,7 @@ import {
   escapeHTML
 } from "../core/util.js";
 import { playSend } from "../core/audio.js";
+import { cloudLog } from "../core/cloud.js";
 import { toast } from "../ui/toast.js";
 
 let hostEl = null;
@@ -297,6 +298,11 @@ function sendMessage() {
 
   playSend();
   if (failed) toast("发送失败，请检查网络连接");
+  cloudLog("sms-send", {
+    thread: threadId,
+    text: text.slice(0, 80),
+    status: failed ? "failed" : "delivered"
+  });
   renderMessages();
 }
 
