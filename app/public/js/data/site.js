@@ -33,7 +33,8 @@ export const URLS = {
   portalForgot: "https://portal.wszx.edu.cn/staff/forgot",
   studentHome: "https://portal.wszx.edu.cn/student/home",
   staffHome: "https://portal.wszx.edu.cn/staff/home",
-  staffAcceptance: "https://portal.wszx.edu.cn/staff/acceptance"
+  staffAcceptance: "https://portal.wszx.edu.cn/staff/acceptance",
+  archive: "https://archive.wszx.edu.cn/"
 };
 
 const link = (url, text, cls = "") =>
@@ -1642,7 +1643,7 @@ export const linxiaBlog = () =>
         <div class="sina-comment"><b>匿名</b><span>2015-12-19 06:40</span><p>博主最后登录时间：2015-12-19 00:12</p></div>
       </div>
     </div>
-    <div class="sina-foot">新浪公司 版权所有</div>
+    <div class="sina-foot">新浪公司 版权所有　${link(URLS.archive, "旧档案室")}</div>
   </div>`;
 
 export const wanshouCompany = () =>
@@ -1997,6 +1998,81 @@ const portalMissing = () => portalShell(`
     </div>
   </section>`);
 
+// ---------------- 2015 archive ----------------
+
+const archiveShell = (inner) => `
+<div class="web-page archive-page">
+  <header class="archive-top">
+    <div class="archive-wrap">
+      <span>万寿区实验中学 · 档案室</span>
+      <span>2015 年前数据</span>
+    </div>
+  </header>
+  <main class="archive-main">
+    <div class="archive-wrap">${inner}</div>
+  </main>
+  <footer class="archive-foot">档案室 · 仅限校内查询 · 最后同步 2015-12-19 06:40</footer>
+</div>`;
+
+const archiveError = (msg) =>
+  msg ? `<div class="archive-error">${escapeText(msg)}</div>` : "";
+
+const archiveLogin = (flags = {}) => archiveShell(`
+  <section class="archive-card">
+    <div class="archive-stamp">ARCHIVE ACCESS / 2015</div>
+    <h1 class="archive-title">校友档案查询</h1>
+    <p class="archive-hint">账号：姓名拼音 + 入学年份后两位<br>密码：房间号 + 月日（4 位）</p>
+    <form class="archive-form" data-web-login="archiveLogin">
+      ${archiveError(flags.archiveError)}
+      <label class="archive-field">账号
+        <input name="uid" autocomplete="username" placeholder="请输入校友账号">
+      </label>
+      <label class="archive-field">密码
+        <input name="pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
+      </label>
+      <button class="archive-btn" type="submit">进入档案</button>
+    </form>
+    <p class="archive-small">仅限 2015 届校友。连续三次失败会留下访问记录。</p>
+  </section>`);
+
+const archiveCode = (flags = {}) => archiveShell(`
+  <section class="archive-card">
+    <div class="archive-stamp">SECONDARY VERIFY</div>
+    <h1 class="archive-title">二级验证</h1>
+    <p class="archive-hint">该账号已启用二级验证。<br>请输入 2015-12-18 录音开始的时间（HHMM）。</p>
+    <form class="archive-form" data-web-login="archiveCode">
+      ${archiveError(flags.archiveCodeError)}
+      <label class="archive-field">验证码
+        <input name="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4 位数字">
+      </label>
+      <button class="archive-btn" type="submit">验 证</button>
+    </form>
+    <p class="archive-small">提示：录音在收件箱的附件里，文件名里有时间。</p>
+  </section>`);
+
+const archiveHome = (flags = {}) => archiveShell(`
+  <section class="archive-card">
+    <div class="archive-stamp">LIN XIA / 2015 · 已登录</div>
+    <h1 class="archive-title">林夏的档案</h1>
+    <p class="archive-meta">2015级（7）班 · 最后登录 2015-12-18 23:06 · IP 172.16.4.7</p>
+    <div class="archive-doc">
+      <h2>最后一篇草稿</h2>
+      <p>如果有人在看这个页面，说明我已经不在了。</p>
+      <p>验收单的真件在四层杂物间第三个柜子，钥匙在四号床床板背面。</p>
+      <p>他们没有把记录删干净。值班记录还在总务处后台。</p>
+      <p>不要相信 12 月 19 日的那条博客。那不是我发的。</p>
+      <p class="archive-sign">—— 林夏，2015-12-18 23:06</p>
+    </div>
+    <div class="archive-files">
+      <h3>我的文件（3）</h3>
+      <div class="archive-file"><b>验收单_原件.pdf</b><span>已解锁到相册</span></div>
+      <div class="archive-file"><b>四层平面图.dwg</b><span>已记录到备忘录</span></div>
+      <div class="archive-file"><b>REC_20151218_2306.m4a</b><span>录音 · 00:47</span></div>
+    </div>
+    <img class="archive-scan" src="./assets/doc-acceptance.svg" alt="验收单原件">
+    <p class="archive-small">四层杂物间第三个柜子。钥匙在四号床床板背面。</p>
+  </section>`);
+
 // ---------------- router ----------------
 
 export function normalizeUrl(raw) {
@@ -2154,6 +2230,21 @@ export function resolveWeb(rawUrl, state = {}) {
     }
 
     return { url, title, kind: "portal", html: page };
+  }
+
+  if (host === "archive.wszx.edu.cn") {
+    const flags = state.flags || {};
+    const page = flags.archiveLoggedIn
+      ? archiveHome(flags)
+      : flags.archiveStage === "code"
+        ? archiveCode(flags)
+        : archiveLogin(flags);
+    return {
+      url,
+      title: flags.archiveLoggedIn ? "档案室 · 林夏" : "档案室",
+      kind: "archive",
+      html: page
+    };
   }
 
   if (host === "m.wanso.com") {

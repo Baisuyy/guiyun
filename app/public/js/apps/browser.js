@@ -388,6 +388,51 @@ function handleAuthSubmit(form) {
       s.flags.staffResetError = "";
     });
     navigate(URLS.staffHome, { push: true, delay: 200 });
+    return;
+  }
+
+  if (kind === "archiveLogin") {
+    const uid = String(data.get("uid") || "").trim().toLowerCase();
+    const pwd = String(data.get("pwd") || "").trim();
+    if (uid === "linxia15" && pwd === "4071218") {
+      commit((s) => {
+        s.flags.archiveStage = "code";
+        s.flags.archiveAttempts = 0;
+        s.flags.archiveError = "";
+        s.flags.archiveLoginAt = s.t;
+      });
+      navigate(URLS.archive, { push: true, delay: 200 });
+    } else {
+      commit((s) => {
+        s.flags.archiveAttempts = (s.flags.archiveAttempts || 0) + 1;
+      });
+      const attempts = state.flags.archiveAttempts || 0;
+      authFail(
+        "archiveError",
+        attempts >= 3
+          ? "账号或密码错误。访问记录已写入。账号是博客地址里的名字；密码与 407 和 12 月 18 日有关。"
+          : "账号或密码错误。账号为姓名拼音 + 入学年份后两位。",
+        URLS.archive
+      );
+    }
+    return;
+  }
+
+  if (kind === "archiveCode") {
+    const code = String(data.get("code") || "").replace(/\D/g, "");
+    if (code === "2306") {
+      commit((s) => {
+        s.flags.archiveLoggedIn = true;
+        s.flags.archiveStage = "home";
+        s.flags.archiveCodeError = "";
+        s.flags.archiveDraftRead = true;
+        s.flags.evidenceRead = true;
+        s.photosUnlocked.acceptance = true;
+      });
+      navigate(URLS.archive, { push: true, delay: 200 });
+    } else {
+      authFail("archiveCodeError", "验证码错误。提示：录音文件名里有时间。", URLS.archive);
+    }
   }
 }
 
