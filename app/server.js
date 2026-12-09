@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || '0.0.0.0';
 const publicDir = path.join(__dirname, 'public');
 
 const mimeTypes = {
@@ -34,6 +35,6 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mimeTypes[path.extname(target)] || 'application/octet-stream' });
     res.end(data);
   });
-}).listen(port, '127.0.0.1', () => {
-  console.log('NodeProject running at http://127.0.0.1:' + port);
+}).listen(port, host, () => {
+  console.log('NodeProject running at http://' + host + ':' + port);
 });
