@@ -142,6 +142,8 @@ export function dayCommandsForUI() {
 
   if (!isDaytime()) return [];
 
+  if ((state.flags.dayCount || 0) >= 3) return [];
+
   return DAY_COMMANDS.filter(
     (c) => !state.flags[c.flag] && !working.has(c.id)
   ).map((c) => ({ id: c.id, label: c.label }));
@@ -163,6 +165,10 @@ export function sendDayCommand(id) {
 
   const cmd = DAY_COMMANDS.find((c) => c.id === id);
   if (!cmd) return;
+  if ((state.flags.dayCount || 0) >= 3) {
+    toast("李航没有再回消息。");
+    return;
+  }
   if (state.flags[cmd.flag] || working.has(cmd.id)) return;
   if (working.size > 0) {
     toast("先等李航回消息。");
