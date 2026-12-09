@@ -261,28 +261,6 @@
   -webkit-user-select: text;
 }
 
-.web-page.archive-soft::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.14) 0 1px,
-      transparent 1px 3px
-    ),
-    linear-gradient(
-      180deg,
-      transparent 0 47%,
-      rgba(255, 255, 255, 0.05) 47% 49%,
-      transparent 49% 100%
-    );
-  mix-blend-mode: multiply;
-  opacity: 0.6;
-}
-
 .web-page.glitch-soft {
   animation: frame-drop 0.28s steps(2) 7;
 }

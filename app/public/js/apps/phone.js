@@ -186,8 +186,11 @@ function logsHTML() {
 }
 
 function contactsHTML() {
+  const contacts = CONTACTS.filter(
+    (c) => !c.requiresFlag || state.flags[c.requiresFlag]
+  );
   return `<div class="contacts">
-    ${CONTACTS.map((c) => {
+    ${contacts.map((c) => {
       return `<div class="contact-row${c.ghost ? " ghost" : ""}" data-contact="${c.id}">
         <span class="contact-avatar" style="--c1:${c.color};--c2:${shade(c.color)}">${escapeHTML(
         c.avatar

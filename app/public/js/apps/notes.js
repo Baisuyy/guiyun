@@ -20,12 +20,40 @@ function clueDone(clue) {
   return !!state.flags[clue.flag];
 }
 
+// 只显示已完成的线索和下一条，避免提前剧透后面的流程。
+function visibleClues() {
+  const out = [];
+  let foundNext = false;
+  for (const c of CASE.clues) {
+    if (clueDone(c)) out.push(c);
+    else if (!foundNext) {
+      out.push(c);
+      foundNext = true;
+    }
+  }
+  return out;
+}
+
+function visibleObjectives() {
+  const out = [];
+  let foundNext = false;
+  for (const o of CASE.objectives) {
+    if (state.flags[o.flag]) out.push(o);
+    else if (!foundNext) {
+      out.push(o);
+      foundNext = true;
+    }
+  }
+  return out;
+}
+
 function progress() {
   const done = CASE.clues.filter(clueDone).length;
   return { done, total: CASE.clues.length };
 }
 
 function caseRowHTML() {
+  if (!state.flags.readEmail) return "";
   const { done, total } = progress();
   const next = CASE.clues.find((c) => !clueDone(c));
   return `<button class="case-row" data-case="1">
@@ -74,6 +102,9 @@ function renderList() {
 function renderCase() {
   const { done, total } = progress();
   const next = CASE.clues.find((c) => !clueDone(c));
+  const clues = visibleClues();
+  const hidden = CASE.clues.length - clues.length;
+  const objectives = visibleObjectives();
   const inExplore =
     state.flags.mail_choice_oldstudent2 === "school" && !state.flags.exploreEnded;
 
@@ -92,12 +123,12 @@ function renderCase() {
 
         <div class="case-block-title">你要做的事</div>
         <ol class="case-objectives">
-          ${CASE.objectives.map((o) => `<li>${o}</li>`).join("")}
+          ${objectives.map((o) => `<li>${escapeHTML(o.label)}</li>`).join("")}
         </ol>
 
         <div class="case-block-title">线索</div>
         <div class="case-clues">
-          ${CASE.clues
+          ${clues
             .map((c) => {
               const ok = clueDone(c);
               return `<div class="case-clue${ok ? " done" : ""}">
@@ -110,6 +141,11 @@ function renderCase() {
             })
             .join("")}
         </div>
+        ${
+          hidden > 0
+            ? `<div class="case-progress-label">还有 ${hidden} 条线索未解锁</div>`
+            : ""
+        }
 
         ${
           next

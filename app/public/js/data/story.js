@@ -465,7 +465,8 @@ export const CONTACTS = [
     phone: "137 0521 8842",
     avatar: "航",
     color: "#5b6a4f",
-    note: "同班同学"
+    note: "同班同学",
+    requiresFlag: "day2"
   },
   {
     id: "mom",
@@ -498,7 +499,8 @@ export const CONTACTS = [
     avatar: "夏",
     color: "#2a2b31",
     note: "高二（7）班 · 2015",
-    ghost: true
+    ghost: true,
+    requiresFlag: "hiddenSite"
   },
   {
     id: "emergency",
@@ -787,7 +789,8 @@ export const NOTES = [
     id: "n5",
     title: "要弄清的四件事",
     date: "2025年11月22日 00:31",
-    body: "1. 她最后去的是四层，为什么尸体在407？\n2. 那三份复印件现在在哪？\n3. 407 的四号床为什么空了十年？\n4. 为什么偏偏是我住进去？\n\n——别急着问别人。先看他们愿意留下什么。"
+    body: "1. 她最后去的是四层，为什么尸体在407？\n2. 那三份复印件现在在哪？\n3. 407 的四号床为什么空了十年？\n4. 为什么偏偏是我住进去？\n\n——别急着问别人。先看他们愿意留下什么。",
+    requiresFlag: "chapter2"
   },
   {
     id: "n6",
@@ -913,13 +916,13 @@ export const CASE = {
   intro:
     "你只知道一件事：407的四号床，2015年空着。先把能看的都看一遍，再决定要不要回去。",
   objectives: [
-    "读完赵敏的第一封邮件",
-    "登录校园门户",
-    "进入总务处后台",
-    "登录旧档案室",
-    "解开 407_资料.zip",
-    "确认她最后去的地方",
-    "决定是否回学校"
+    { label: "读完赵敏的第一封邮件", flag: "readEmail" },
+    { label: "登录校园门户", flag: "studentLoggedIn" },
+    { label: "进入总务处后台", flag: "staffLoggedIn" },
+    { label: "登录旧档案室", flag: "archiveLoggedIn" },
+    { label: "解开 407_资料.zip", flag: "zipUnlocked" },
+    { label: "确认她最后去的地方", flag: "floorplanRead" },
+    { label: "决定是否回学校", flag: "day2" }
   ],
   clues: [
     { id: "mail1", label: "读完第一封邮件", flag: "readEmail", hint: "收件箱 · 关于3号楼407" },
@@ -954,6 +957,12 @@ export const CASE = {
     { id: "company", label: "查万寿建工的法人", flag: "companySite", hint: "旧站 / 企业信息" },
     { id: "room", label: "查407的床位记录", flag: "room407Record", hint: "旧版官网 · 床位表" },
     { id: "chapter2", label: "收到第二封邮件", flag: "chapter2", hint: "接完电话之后" },
-    { id: "explore", label: "进入四层杂物间", flag: "exploreStarted", hint: "第二封邮件 · 我会回学校" }
+    { id: "day", label: "第二天回学校", flag: "day2", hint: "第二封邮件 · 我会回学校" },
+    {
+      id: "explore",
+      label: "进入四层杂物间",
+      flag: "exploreStarted",
+      hint: "天黑之后 · 去 3 号楼四层"
+    }
   ]
 };
