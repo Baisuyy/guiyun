@@ -4,6 +4,8 @@
 export const DAY = 1440;
 export const START_T = 21 * 60 + 58;
 export const MIDNIGHT = 24 * 60;
+export const START_DAY_T = DAY + 6 * 60 + 40;
+export const DAY_NIGHT_T = DAY * 2 + 40;
 
 export const META = {
   startT: START_T,
@@ -269,6 +271,22 @@ export const THREADS = [
     ]
   },
   {
+    id: "lihang",
+    name: "李航",
+    subtitle: "同班 · 走读",
+    avatar: "航",
+    color: "#5b6a4f",
+    requiresFlag: "day2",
+    initial: [
+      { from: "them", text: "你昨晚没事吧？", at: START_DAY_T },
+      {
+        from: "them",
+        text: "我今天下午才去学校。要我先帮你去哪儿看看？",
+        at: START_DAY_T + 1
+      }
+    ]
+  },
+  {
     id: "mom",
     name: "妈妈",
     subtitle: "手机",
@@ -303,6 +321,37 @@ export const THREADS = [
     color: "#22242a",
     requiresFlag: "hiddenSite",
     initial: []
+  }
+];
+
+export const DAY_COMMANDS = [
+  {
+    id: "floor4",
+    label: "去 3 号楼四层看看",
+    flag: "dayFloor4",
+    reply: "四层封了，锁是新的。楼梯口的消毒水味特别重。",
+    followup: "我好像看见有人从里面出来。穿着我们学校的校服，没看清脸。"
+  },
+  {
+    id: "dorm",
+    label: "问宿管 407 以前住过谁",
+    flag: "dayDorm",
+    reply: "宿管说 407 以前是杂物间，后来才改成寝室的。",
+    followup: "她让我别再问。她拿钥匙的手一直在抖。"
+  },
+  {
+    id: "gym",
+    label: "去体育馆西侧器材室",
+    flag: "dayGym",
+    reply: "第三个柜子是空的。地上有一圈灰，像刚搬走过什么东西。",
+    followup: "柜子内壁有人用指甲刻了两个字：别开。"
+  },
+  {
+    id: "duty",
+    label: "查 12 月 18 日的值班记录",
+    flag: "dayDuty",
+    reply: "值班室的老头说那天停电，记录本少了一页。",
+    followup: "他问我是不是姓林。我说不是。他说，那就好。"
   }
 ];
 
@@ -411,6 +460,14 @@ export const CONTACTS = [
     note: "舍友"
   },
   {
+    id: "lihang",
+    name: "李航",
+    phone: "137 0521 8842",
+    avatar: "航",
+    color: "#5b6a4f",
+    note: "同班同学"
+  },
+  {
     id: "mom",
     name: "妈妈",
     phone: "139 0518 2236",
@@ -481,6 +538,15 @@ export const CALL_SCRIPTS = {
       lines: [{ at: 0, text: "（听筒里只有很轻的呼吸声。）" }],
       endAfter: 4400
     }
+  },
+  lihang: {
+    connectAfter: 2600,
+    lines: [
+      { at: 0, text: "喂？你怎么想起给我打电话了？" },
+      { at: 2400, text: "我在学校门口。你要我进去吗？" },
+      { at: 5200, text: "……你那边怎么那么安静。" }
+    ],
+    endAfter: 7600
   },
   mom: {
     connectAfter: 2600,

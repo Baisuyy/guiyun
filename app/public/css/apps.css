@@ -762,6 +762,41 @@ body.keyboard-fallback .app-body {
   background: #eef3ff;
 }
 
+.day-command-bar {
+  padding: 8px 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  animation: fade-up 0.28s ease;
+}
+
+.day-cmd {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #eef1f3;
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  color: #3a4a4f;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.day-cmd:active {
+  background: #e2e7ea;
+}
+
+.day-cmd.danger {
+  background: #2a2328;
+  color: #e6d7d5;
+  border-color: #3a2c31;
+}
+
+.day-cmd-note {
+  padding: 8px 2px;
+  font-size: 11px;
+  color: #8a8f96;
+}
+
 .chat-composer {
   flex: 0 0 auto;
   display: flex;

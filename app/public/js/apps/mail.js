@@ -6,7 +6,7 @@ import { formatClock, formatDateFull, linkify, escapeHTML } from "../core/util.j
 import { toast } from "../ui/toast.js";
 import { PHOTOS } from "../data/story.js";
 import { showEnding } from "../ui/ending.js";
-import { startExplore } from "../ui/explore.js";
+import { startDayTwo } from "../core/dayRunner.js";
 
 let view = { type: "list", mailId: null };
 let unsub = null;
@@ -220,7 +220,7 @@ function onChoice(id) {
   }
 
   if (id === "school") {
-    setTimeout(() => startExplore(), 520);
+    setTimeout(() => startDayTwo(), 320);
     return;
   }
   if (id === "duty") {

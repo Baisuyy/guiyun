@@ -13,6 +13,11 @@ import {
   PHOTOS
 } from "../data/story.js";
 import { chooseOption, setActiveThread } from "../core/messageRunner.js";
+import {
+  dayCommandsForUI,
+  sendDayCommand,
+  isDayCommandPending
+} from "../core/dayRunner.js";
 import { startOutgoingCall, isCallActive } from "../ui/call.js";
 import { icon } from "../ui/icons.js";
 import {
@@ -144,6 +149,7 @@ function renderChatShell() {
         <button class="header-btn" data-act="more" aria-label="更多">${icon("more")}</button>
       </div>
       <div class="chat-body" id="chat-body"></div>
+      <div class="day-command-bar" id="day-command-bar" hidden></div>
       <div class="choice-bar" id="choice-bar" hidden></div>
       <div class="chat-composer">
         <button class="composer-btn" data-act="attach" aria-label="附件">${icon("plus")}</button>
@@ -231,8 +237,43 @@ function renderMessages() {
   }
 
   body.innerHTML = html;
+  renderDayCommands();
   renderChoiceBar();
   scrollChat();
+}
+
+function renderDayCommands() {
+  const bar = hostEl?.querySelector("#day-command-bar");
+  if (!bar) return;
+
+  if (threadId !== "lihang") {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+
+  if (isDayCommandPending()) {
+    bar.hidden = false;
+    bar.innerHTML = `<span class="day-cmd-note">李航正在路上，等他的消息……</span>`;
+    return;
+  }
+
+  const cmds = dayCommandsForUI();
+  if (!cmds.length) {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+
+  bar.hidden = false;
+  bar.innerHTML = cmds
+    .map(
+      (c) =>
+        `<button class="day-cmd${c.danger ? " danger" : ""}" data-day-command="${c.id}">${escapeHTML(
+          c.label
+        )}</button>`
+    )
+    .join("");
 }
 
 function scrollChat() {
@@ -325,6 +366,8 @@ function callContact() {
     else script = CALL_SCRIPTS.chen.before;
   } else if (threadId === "mom") {
     script = CALL_SCRIPTS.mom;
+  } else if (threadId === "lihang") {
+    script = CALL_SCRIPTS.lihang;
   } else {
     script = {
       connectAfter: 2200,
@@ -398,6 +441,11 @@ export const messagesApp = {
       const row = e.target.closest("[data-thread]");
       if (row) {
         openThread(row.dataset.thread);
+        return;
+      }
+      const dayCmd = e.target.closest("[data-day-command]");
+      if (dayCmd) {
+        sendDayCommand(dayCmd.dataset.dayCommand);
         return;
       }
       const choice = e.target.closest("[data-choice]");
